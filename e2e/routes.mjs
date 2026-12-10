@@ -69,7 +69,6 @@ const ashaId = users.users.find((u) => u.email === asha.email).id;
 const bilalId = users.users.find((u) => u.email === bilal.email).id;
 const { data: am } = await admin.from("members").select("id, couple_id, slot, user_id").eq("user_id", ashaId).single();
 const coupleId = am.couple_id;
-const { data: bm } = await admin.from("members").select("id").eq("user_id", bilalId).single();
 ok("couple set up through the app");
 
 // --- Razorpay webhook
