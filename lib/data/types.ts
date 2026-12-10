@@ -168,6 +168,7 @@ export interface InvitePreview {
   placeholderName: string;
   placeholderColour: PartnerColour;
   expired: boolean;
+  fromCode?: boolean; // joined with a short code: no preview, just the join form
 }
 
 export interface Budget {

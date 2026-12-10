@@ -1,5 +1,11 @@
-// The one import screens use. replica-backend replaces `demo` with the
-// Supabase implementation of the same functions.
-export { demo as api } from "./demo";
-export type { Api } from "./demo";
+// The one import screens use. With NEXT_PUBLIC_SUPABASE_URL and
+// NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY set, it's the real Supabase backend;
+// without them, the in-browser demo (sample data, no accounts).
+
+import { demo } from "./demo";
+import { supabaseApi } from "./supabase";
+import { supabaseConfigured } from "@/lib/supabase/client";
+
+export type Api = typeof demo;
+export const api: Api = supabaseConfigured ? supabaseApi : demo;
 export * from "./types";

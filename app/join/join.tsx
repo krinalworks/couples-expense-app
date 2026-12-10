@@ -15,6 +15,7 @@ const reasons = {
   expired: "This invite expired. Ask your partner to make a new one from Home.",
   already_in_couple: "You're already in a couple on this account. Unlink first in Settings, or sign in with another email.",
   own_invite: "That's your own invite. Send it to your partner instead.",
+  too_many_attempts: "Too many tries with the wrong code. Wait 15 minutes, or ask your partner for the link instead.",
 };
 
 // S07 Join your partner.
@@ -65,21 +66,30 @@ export function Join() {
     <Screen className="flex flex-col px-6">
       <div className="flex flex-1 flex-col items-center pt-16 text-center">
         <div className="flex -space-x-3">
-          <Avatar person={{ name: p!.inviterName, colour: p!.inviterColour }} size={88} />
+          {!p!.fromCode && <Avatar person={{ name: p!.inviterName, colour: p!.inviterColour }} size={88} />}
           <Avatar person={me} size={88} />
         </div>
-        <h1 className="mt-6 text-2xl">{p!.inviterName} invited you</h1>
-        <p className="mt-2 text-muted">Join to see and add shared expenses together. Anything {p!.inviterName} has added so far is already there.</p>
+        {p!.fromCode ? (
+          <>
+            <h1 className="mt-6 text-2xl">Join with code {key.toUpperCase()}</h1>
+            <p className="mt-2 text-muted">Add your name and colour, then join. Anything your partner has added so far is already there.</p>
+          </>
+        ) : (
+          <>
+            <h1 className="mt-6 text-2xl">{p!.inviterName} invited you</h1>
+            <p className="mt-2 text-muted">Join to see and add shared expenses together. Anything {p!.inviterName} has added so far is already there.</p>
+          </>
+        )}
       </div>
       {signedIn ? (
         <form className="mt-8 grid gap-5 pb-8" onSubmit={(e) => { e.preventDefault(); accept.run(); }}>
           <TextField label="Your name" value={name ?? p!.placeholderName} maxLength={40} onChange={(e) => setName(e.target.value)} />
           <div>
             <p className="mb-2 text-sm font-semibold">Your colour</p>
-            <SwatchPicker value={me.colour} onChange={setColour} partner={{ name: p!.inviterName, colour: p!.inviterColour }} />
+            <SwatchPicker value={me.colour} onChange={setColour} partner={p!.fromCode ? undefined : { name: p!.inviterName, colour: p!.inviterColour }} />
           </div>
           {accept.error && <Banner tone="danger">{accept.error}</Banner>}
-          <Button type="submit" size="lg" block loading={accept.pending} disabled={!me.name.trim() || me.name === "?"}>Join {p!.inviterName}</Button>
+          <Button type="submit" size="lg" block loading={accept.pending} disabled={!me.name.trim() || me.name === "?"}>{p!.fromCode ? "Join" : `Join ${p!.inviterName}`}</Button>
         </form>
       ) : (
         <div className="mt-8 grid gap-3 pb-8">

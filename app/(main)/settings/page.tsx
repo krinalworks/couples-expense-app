@@ -47,14 +47,15 @@ export default function SettingsPage() {
           <ListRow icon={Database} label="Download or import" href="/settings/data" />
           <ListRow icon={Palette} label="Design system" href="/design" />
         </ListGroup>
-        <ListGroup label="Demo">
+        {api.isDemo && <ListGroup label="Demo">
           <ListRow icon={Shuffle} label={`Use the app as ${partner.name}`} onClick={async () => {
             try { await api.switchToPartner(); router.replace("/home"); } catch (e) { toast({ text: (e as Error).message, tone: "error" }); }
           }} />
           <ListRow icon={RefreshCw} label="Erase demo data" destructive onClick={() => { api.reset(); router.replace("/welcome"); }} />
-        </ListGroup>
+        </ListGroup>}
         <ListGroup>
           <ListRow icon={LogOut} label="Sign out" onClick={async () => { await api.signOut(); router.replace("/welcome"); }} />
+          {!api.isDemo && <ListRow icon={LogOut} label="Sign out on all devices" onClick={async () => { await api.signOut(true); router.replace("/welcome"); }} />}
           <ListRow icon={Trash2} label={`Unlink from ${partner.name}`} destructive href="/settings/unlink" />
         </ListGroup>
       </div>

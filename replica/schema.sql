@@ -27,6 +27,8 @@ create schema if not exists extensions;
 create extension if not exists pgcrypto   with schema extensions;
 create extension if not exists pg_trgm    with schema extensions;
 create extension if not exists btree_gist with schema extensions;
+create extension if not exists pg_cron;                     -- schedules jobs (cron schema)
+create extension if not exists pg_net     with schema extensions; -- push hook calls out (net schema)
 
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = public, pg_temp as $$

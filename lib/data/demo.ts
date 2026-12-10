@@ -150,7 +150,8 @@ function ruleFrom(split: NewSplit, from: string): SplitRule {
 }
 
 export const demo = {
-  isDemo: true as const,
+  isDemo: true as boolean,
+  isReady: () => true,
 
   subscribe(fn: () => void) {
     initChannel();
@@ -186,7 +187,8 @@ export const demo = {
     return s;
   },
   getSession: session,
-  async signOut() {
+  async signOut(_everywhere = false) {
+    void _everywhere;
     sessionStorage.removeItem(SESSION);
     listeners.forEach((l) => l());
   },
@@ -306,7 +308,7 @@ export const demo = {
     const [m1, m2] = slots(db, inv.coupleId);
     return { inviterName: m1.name, inviterColour: m1.colour, placeholderName: m2.name, placeholderColour: m2.colour, expired: inv.expiresAt < now() };
   },
-  async acceptInvite(tokenOrCode: string, profile?: Partial<NewPerson>): Promise<{ ok: true } | { ok: false; reason: "invalid" | "expired" | "already_in_couple" | "own_invite" }> {
+  async acceptInvite(tokenOrCode: string, profile?: Partial<NewPerson>): Promise<{ ok: true } | { ok: false; reason: "invalid" | "expired" | "already_in_couple" | "own_invite" | "too_many_attempts" }> {
     await wait(300);
     const s = requireSession();
     const db = load();

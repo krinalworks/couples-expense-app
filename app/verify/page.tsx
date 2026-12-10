@@ -41,9 +41,11 @@ export default function Verify() {
       <BackHeader title="" back="/welcome" />
       <h1 className="mt-4 text-2xl">Check your email</h1>
       <p className="mt-2 text-muted">Enter the code we sent. It works for 10 minutes.</p>
-      <div className="mt-6">
-        <Banner>Demo mode: no email is sent. The code is 123456.</Banner>
-      </div>
+      {api.isDemo && (
+        <div className="mt-6">
+          <Banner>Demo mode: no email is sent. The code is 123456.</Banner>
+        </div>
+      )}
       <form
         className="mt-6 grid gap-4"
         onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify.run(code); }}

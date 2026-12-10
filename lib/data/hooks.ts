@@ -39,9 +39,9 @@ export function useCouple() {
   return useLive(() => api.myCouple());
 }
 
-/** True once mounted in the browser (data lives in browser storage). */
+/** True once in the browser and the sign-in state is known. */
 export function useMounted() {
-  return useSyncExternalStore(() => () => {}, () => true, () => false);
+  return useSyncExternalStore(subscribe, () => api.isReady(), () => false);
 }
 
 /** Wraps an async action with a pending flag and a friendly error. */
