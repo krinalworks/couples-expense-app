@@ -55,3 +55,10 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 - **Data isolation** is enforced and tested in `schema.sql`, and tested
   again on real Supabase through the API (`e2e/isolation.mjs`). The demo
   layer keeps everything in one browser. See `replica/backend.md`.
+
+## /replica-test (2026-12-10)
+
+65 Playwright cases on the real local backend, all passing, plus the earlier scripts.
+Four bugs found and fixed test-first (1 S2, 2 S3, 1 S4); none open. Details in
+`replica/test-plan.md` and `replica/bugs.md`. Manual checks M-1 to M-8 need real
+accounts or phones.
