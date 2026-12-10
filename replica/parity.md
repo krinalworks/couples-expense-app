@@ -162,9 +162,7 @@ at the top, with category, payer and "for whom" below. Amount-first is
 deliberate, but on a tall phone the keypad is a stretch for one hand. Try it
 one-handed on a 6.7-inch phone before deciding.
 
-The diff images are in `replica/diffs/` on this machine only. They are kept out
-of git because they contain the reference apps' screens and your repository is
-public. The clone's own screenshots are in `replica/clone-screens/layout/`.
+The diff images are in `replica/diffs/`. The clone's own screenshots are in `replica/clone-screens/layout/`.
 
 ## Behaviour, flow by flow
 
