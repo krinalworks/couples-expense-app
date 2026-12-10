@@ -13,6 +13,7 @@ import { api, type Expense, type Member } from "@/lib/data";
 import { useAction, useCouple, useLive } from "@/lib/data/hooks";
 import { ago, dayLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { useGoBack } from "@/lib/nav";
 import { person } from "@/lib/view";
 
 function forText(e: Expense, me: Member, partner: Member) {
@@ -28,6 +29,7 @@ function forText(e: Expense, me: Member, partner: Member) {
 export function ExpenseDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const back = useGoBack("/expenses");
   const toast = useToast();
   const c = useCouple();
   const e = useLive(() => api.getExpense(id), [id]);
@@ -35,7 +37,7 @@ export function ExpenseDetail() {
   const del = useAction(async () => {
     await api.deleteExpense(id);
     toast({ text: "Expense deleted", tone: "success", undo: () => { api.restoreExpense(id); } });
-    router.back();
+    back();
   });
   const restore = useAction(() => api.restoreExpense(id));
 

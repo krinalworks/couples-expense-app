@@ -10,6 +10,8 @@ import { bpsFromIncomes } from "@/lib/data/split";
 import { parseAmount } from "@/lib/money";
 import { clearDraft, readDraft } from "@/lib/setup";
 
+const filled = (v: string) => parseAmount(v.replace(/,/g, "")) !== null;
+
 // S05 How you split.
 export default function Split() {
   const router = useRouter();
@@ -25,7 +27,8 @@ export default function Split() {
   const pctNum = Number(pct);
   const pctOk = /^\d{1,3}$/.test(pct) && pctNum >= 0 && pctNum <= 100;
   const bps = mode === "income" ? bpsFromIncomes(i1, i2) : mode === "custom" ? (pctOk ? pctNum * 100 : null) : 5000;
-  const incomeOk = mode !== "income" || i1 + i2 > 0;
+  // Both incomes must be filled in (0 is fine for one of you), so a forgotten box never means 100%.
+  const incomeOk = mode !== "income" || (filled(inc1) && filled(inc2) && i1 + i2 > 0);
   const valid = bps !== null && incomeOk;
 
   const [leaving, setLeaving] = useState(false);
@@ -59,7 +62,7 @@ export default function Split() {
           <div className="grid grid-cols-2 gap-3">
             <TextField label={`${a}'s monthly income`} prefix="₹" inputMode="decimal" value={inc1} onChange={(e) => setInc1(e.target.value)} />
             <TextField label={`${b}'s monthly income`} prefix="₹" inputMode="decimal" value={inc2} onChange={(e) => setInc2(e.target.value)} />
-            <p className="col-span-2 text-sm text-muted">Only used to work out the percentages. Your partner sees it.</p>
+            <p className="col-span-2 text-sm text-muted">Fill in both (enter 0 if one of you has no income). Only used to work out the percentages. Your partner sees it.</p>
           </div>
         )}
         {mode === "custom" && (

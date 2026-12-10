@@ -9,6 +9,8 @@ import { useAction, useCouple } from "@/lib/data/hooks";
 import { bpsFromIncomes } from "@/lib/data/split";
 import { parseAmount } from "@/lib/money";
 
+const filled = (v: string) => parseAmount(v.replace(/,/g, "")) !== null;
+
 // S29 Couple settings: name, default split (from today), private expenses.
 export default function CouplePage() {
   const c = useCouple();
@@ -23,14 +25,14 @@ function CoupleForm({ couple, me, partner }: { couple: Couple; me: Member; partn
   const [name, setName] = useState(couple.name ?? "");
   const [mode, setMode] = useState<SplitMode>(r.mode);
   const [pct, setPct] = useState(String(r.slot1Bps / 100));
-  const [inc1, setInc1] = useState(r.slot1IncomeMinor ? String(r.slot1IncomeMinor / 100) : "");
-  const [inc2, setInc2] = useState(r.slot2IncomeMinor ? String(r.slot2IncomeMinor / 100) : "");
+  const [inc1, setInc1] = useState(r.slot1IncomeMinor != null ? String(r.slot1IncomeMinor / 100) : "");
+  const [inc2, setInc2] = useState(r.slot2IncomeMinor != null ? String(r.slot2IncomeMinor / 100) : "");
   const [confirm, setConfirm] = useState(false);
   const i1 = parseAmount(inc1.replace(/,/g, "")) ?? 0;
   const i2 = parseAmount(inc2.replace(/,/g, "")) ?? 0;
   const p = Number(pct);
   const bps = mode === "income" ? bpsFromIncomes(i1, i2) : mode === "custom" ? Math.round(p * 100) : 5000;
-  const valid = (mode !== "custom" || (pct !== "" && p >= 0 && p <= 100)) && (mode !== "income" || i1 + i2 > 0);
+  const valid = (mode !== "custom" || (pct !== "" && p >= 0 && p <= 100)) && (mode !== "income" || (filled(inc1) && filled(inc2) && i1 + i2 > 0));
   const changed = mode !== r.mode || (mode !== "equal" && mode !== "tracking_only" && bps !== r.slot1Bps);
   const label = (m: Member) => (m.id === me.id ? "You" : m.name);
 
@@ -64,6 +66,7 @@ function CoupleForm({ couple, me, partner }: { couple: Couple; me: Member; partn
             <div className="grid grid-cols-2 gap-3">
               <TextField label={`${label(m1)} per month`} prefix="₹" inputMode="decimal" value={inc1} onChange={(e) => setInc1(e.target.value)} />
               <TextField label={`${label(m2)} per month`} prefix="₹" inputMode="decimal" value={inc2} onChange={(e) => setInc2(e.target.value)} />
+              <p className="col-span-2 text-sm text-muted">Fill in both (enter 0 if one of you has no income).</p>
             </div>
           )}
           {mode === "custom" && (

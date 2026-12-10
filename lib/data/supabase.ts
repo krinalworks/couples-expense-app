@@ -468,7 +468,11 @@ export const supabaseApi = {
     return toExpense(r, members);
   },
 
-  async listExpenses(f: ListFilters = {}): Promise<Expense[]> {
+  listExpenses(f: ListFilters = {}): Promise<Expense[]> {
+    return listExpensesWith(f, true);
+  },
+
+  async listExpensesRaw(f: ListFilters = {}, matchCategories = false): Promise<Expense[]> {
     const { coupleId, members } = await ctx();
     const want = f.limit ?? 500;
     const out: Expense[] = [];
@@ -476,15 +480,16 @@ export const supabaseApi = {
     // Category names aren't searched by the database; match them here.
     const categoryIds = f.categories?.length ? f.categories : undefined;
     let q = f.q?.trim() || undefined;
-    if (q && !/^[\d,.]+$/.test(q)) {
+    if (matchCategories && q && !/^[\d,.]+$/.test(q)) {
       const cats = await supabaseApi.listCategories();
       const hit = cats.filter((c) => c.name.toLowerCase().includes(q!.toLowerCase())).map((c) => c.id);
       if (hit.length) {
         // A category match: list that category (and still honour any category filter).
         const narrowed = categoryIds ? hit.filter((id) => categoryIds!.includes(id)) : hit;
         const [byText, byCat] = await Promise.all([
-          supabaseApi.listExpenses({ ...f, q, categories: categoryIds }),
-          narrowed.length ? supabaseApi.listExpenses({ ...f, q: undefined, categories: narrowed }) : Promise.resolve([]),
+          // Without category matching, or this would call itself forever.
+          listExpensesWith({ ...f, q, categories: categoryIds }, false),
+          narrowed.length ? listExpensesWith({ ...f, q: undefined, categories: narrowed }, false) : Promise.resolve([]),
         ]);
         const seen = new Set<Id>();
         return [...byText, ...byCat].filter((e) => !seen.has(e.id) && seen.add(e.id))
@@ -651,3 +656,8 @@ export const supabaseApi = {
   },
   reset() {},
 };
+
+/** Lists expenses; with matchCategories, a search also matches category names. */
+function listExpensesWith(f: ListFilters, matchCategories: boolean): Promise<Expense[]> {
+  return supabaseApi.listExpensesRaw(f, matchCategories);
+}

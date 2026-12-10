@@ -61,11 +61,11 @@ export function AmountKeypad({ value, onChange, currency = "₹", disabled }: {
   };
   return (
     <div>
-      <label className="sr-only" htmlFor="amount">Amount in rupees</label>
       <div key={shake} className={cn("flex items-baseline justify-center gap-1 py-4", shake > 0 && "animate-shake")}>
         <span className="text-2xl text-muted">{currency}</span>
         <input
           id="amount"
+          aria-label="Amount in rupees"
           inputMode="decimal"
           autoComplete="off"
           value={groupTyped(value)}

@@ -7,6 +7,7 @@ import { CategoryChips, CategoryIcon, DateChips, ForSelector, type ForChoice } f
 import { AmountKeypad } from "@/components/ui/money";
 import { Sheet, useToast } from "@/components/ui/overlay";
 import { PayerToggle } from "@/components/ui/people";
+import { useGoBack } from "@/lib/nav";
 import { Banner, Button, Segmented, Switch, TextField } from "@/components/ui/primitives";
 import { api, type Category, type Couple, type Expense, type Member, type SplitKind, type SplitParams } from "@/lib/data";
 import { useAction, useLive } from "@/lib/data/hooks";
@@ -27,6 +28,7 @@ const amountText = (minor: number) => (minor % 100 ? (minor / 100).toFixed(2) : 
 /** S09 Add / edit expense, with S10 (split) and S11 (all categories) as sheets. */
 export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; me: Member; partner: Member; editing?: Expense }) {
   const router = useRouter();
+  const goBack = useGoBack(editing ? `/expenses/${editing.id}` : "/home");
   const toast = useToast();
   const cats = useLive(() => api.listCategories());
   const recent = useLive(() => api.listExpenses({ from: addDays(today(), -60), limit: 300 }));
@@ -98,7 +100,7 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
       tone: "success",
       undo: editing ? undefined : () => { api.deleteExpense(saved.id); },
     });
-    if (editing) router.back(); else router.push("/home");
+    if (editing) goBack(); else router.push("/home");
   });
 
   const valid = minor > 0 && !!categoryId && !splitError;
@@ -108,7 +110,7 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
   return (
     <form className="flex min-h-dvh flex-col" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <header className="flex items-center justify-between px-2 pt-[max(8px,env(safe-area-inset-top))]">
-        <button type="button" onClick={() => router.back()} className="grid size-11 place-items-center rounded-pill hover:bg-surface-2" aria-label="Close">
+        <button type="button" onClick={goBack} className="grid size-11 place-items-center rounded-pill hover:bg-surface-2" aria-label="Close">
           <X aria-hidden className="size-6" />
         </button>
         <h1 className="text-lg">{editing ? "Edit expense" : "Add expense"}</h1>
