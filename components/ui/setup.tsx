@@ -54,7 +54,17 @@ export function OtpInput({ value, onChange, email, error }: {
 
 /* -------------------------------------------------------------- Share card */
 
-export function ShareCard({ code, link, partnerName, expired }: { code: string; link: string; partnerName: string; expired?: boolean }) {
+export function ShareCard({ code, link, partnerName, expired, message, onRenew, renewing }: {
+  code: string; link: string; partnerName: string; expired?: boolean; message?: string; onRenew?: () => void; renewing?: boolean;
+}) {
+  const text = message ?? link;
+  const share = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ text }); } catch { /* closed */ }
+    } else {
+      navigator.clipboard?.writeText(text).catch(() => {});
+    }
+  };
   const [copied, setCopied] = useState(false);
   const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
   if (expired) {
@@ -62,7 +72,7 @@ export function ShareCard({ code, link, partnerName, expired }: { code: string; 
       <div className="rounded-lg bg-surface p-4 text-center shadow-card">
         <p className="text-base font-semibold">This invite expired</p>
         <p className="mt-1 text-sm text-muted">Invites last 7 days.</p>
-        <Button className="mt-4" variant="secondary">Make a new invite</Button>
+        <Button className="mt-4" variant="secondary" onClick={onRenew} loading={renewing}>Make a new invite</Button>
       </div>
     );
   }
@@ -71,9 +81,9 @@ export function ShareCard({ code, link, partnerName, expired }: { code: string; 
       <p className="text-sm text-muted">Or {partnerName} can enter this code</p>
       <p aria-label={`Code: ${code.split("").join(" ")}`} className="mt-1 text-2xl tracking-[0.2em] tabular">{spaced}</p>
       <div className="mt-4 grid gap-2">
-        <Button block size="lg" icon={MessageCircle}>Send on WhatsApp</Button>
+        <Button block size="lg" icon={MessageCircle} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener")}>Send on WhatsApp</Button>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" icon={Share2}>Share</Button>
+          <Button variant="secondary" icon={Share2} onClick={share}>Share</Button>
           <Button
             variant="secondary"
             icon={copied ? Check : Copy}

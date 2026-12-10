@@ -1,29 +1,32 @@
 "use client";
 
 import { ChartColumn, ChevronLeft, ChevronRight, House, Plus, ReceiptText, Target, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./primitives";
 
 /* ----------------------------------------------------------------- Tab bar */
 
-const tabs: { key: string; label: string; icon: LucideIcon }[] = [
-  { key: "home", label: "Home", icon: House },
-  { key: "expenses", label: "Expenses", icon: ReceiptText },
-  { key: "insights", label: "Insights", icon: ChartColumn },
-  { key: "plan", label: "Plan", icon: Target },
+const addClass = "mx-1 -mt-5 grid size-14 shrink-0 place-items-center rounded-pill bg-accent text-on-accent shadow-float ring-4 ring-bg transition-transform active:scale-95";
+
+const tabs: { key: string; label: string; icon: LucideIcon; href: string }[] = [
+  { key: "home", label: "Home", icon: House, href: "/home" },
+  { key: "expenses", label: "Expenses", icon: ReceiptText, href: "/expenses" },
+  { key: "insights", label: "Insights", icon: ChartColumn, href: "/insights" },
+  { key: "plan", label: "Plan", icon: Target, href: "/plan" },
 ];
 
-export function TabBar({ active, badges = {}, onAdd, fixed = true, label = "Main" }: {
-  active: string; label?: string; badges?: Record<string, number>; onAdd?: () => void; fixed?: boolean;
+export function TabBar({ active, badges = {}, onAdd, addHref, fixed = true, label = "Main" }: {
+  active: string; label?: string; badges?: Record<string, number>; onAdd?: () => void; addHref?: string; fixed?: boolean;
 }) {
   const item = (t: (typeof tabs)[number]) => {
     const on = t.key === active;
     const badge = badges[t.key];
     return (
-      <a
+      <Link
         key={t.key}
-        href="#"
+        href={t.href}
         aria-current={on ? "page" : undefined}
         aria-label={badge ? `${t.label}, ${badge} new` : t.label}
         className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold"
@@ -37,7 +40,7 @@ export function TabBar({ active, badges = {}, onAdd, fixed = true, label = "Main
           ) : null}
         </span>
         <span className={on ? "text-fg" : "text-muted"}>{t.label}</span>
-      </a>
+      </Link>
     );
   };
   return (
@@ -49,13 +52,15 @@ export function TabBar({ active, badges = {}, onAdd, fixed = true, label = "Main
       )}
     >
       {tabs.slice(0, 2).map(item)}
-      <button
-        onClick={onAdd}
-        aria-label="Add expense"
-        className="mx-1 -mt-5 grid size-14 shrink-0 place-items-center rounded-pill bg-accent text-on-accent shadow-float ring-4 ring-bg transition-transform active:scale-95"
-      >
-        <Plus aria-hidden className="size-7" strokeWidth={2.5} />
-      </button>
+      {addHref ? (
+        <Link href={addHref} aria-label="Add expense" className={addClass}>
+          <Plus aria-hidden className="size-7" strokeWidth={2.5} />
+        </Link>
+      ) : (
+        <button onClick={onAdd} aria-label="Add expense" className={addClass}>
+          <Plus aria-hidden className="size-7" strokeWidth={2.5} />
+        </button>
+      )}
       {tabs.slice(2).map(item)}
     </nav>
   );

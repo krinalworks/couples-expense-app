@@ -325,3 +325,29 @@ export function ListGroup({ children, label }: { children: ReactNode; label?: st
     </div>
   );
 }
+
+/* -------------------------------------------------------------- Chip choice */
+
+/** A small single-choice group drawn as chips. Pass "" as a value to allow none. */
+export function ChipChoice<T extends string>({ label, options, value, onChange, hideLabel }: {
+  label: string; options: { value: T; label: string }[]; value: T | ""; onChange: (v: T | "") => void; hideLabel?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <p id={id} className={hideLabel ? "sr-only" : "mb-2 text-sm font-semibold"}>{label}</p>
+      <RadioGroup.Root aria-labelledby={id} value={value} onValueChange={(v) => onChange(v as T)} orientation="horizontal" className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <RadioGroup.Item
+            key={o.value}
+            value={o.value}
+            onClick={() => { if (o.value === value) onChange(""); }}
+            className="inline-flex h-10 items-center rounded-pill bg-surface-2 px-4 text-sm font-semibold transition-colors data-[state=checked]:bg-accent-soft data-[state=checked]:text-on-accent-soft data-[state=checked]:ring-2 data-[state=checked]:ring-accent"
+          >
+            {o.label}
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
+    </div>
+  );
+}

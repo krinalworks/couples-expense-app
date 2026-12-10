@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, Delete, Target, TriangleAlert, CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CircleCheck, Delete, Target, TriangleAlert, CircleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { formatMoney, groupTyped, spokenMoney } from "@/lib/money";
@@ -135,8 +136,10 @@ export function ContributionBar({ a, b, aMinor, bMinor }: { a: Person; b: Person
 
 /* ------------------------------------------------------------ Balance card */
 
-export function BalanceCard({ me, partner, netMinor, onSettle, loading }: {
+export function BalanceCard({ me, partner, netMinor, onSettle, loading, detailsHref }: {
   me: Person; partner: Person; /** > 0: partner owes me */ netMinor: number; onSettle?: () => void; loading?: boolean;
+  /** Adds a "Details" link to the balance screen. */
+  detailsHref?: string;
 }) {
   if (loading) {
     return (
@@ -169,6 +172,11 @@ export function BalanceCard({ me, partner, netMinor, onSettle, loading }: {
             <Money minor={Math.abs(netMinor)} size="lg" tone={owesMe ? "in" : "out"} />
           )}
         </div>
+        {detailsHref && (
+          <Link href={detailsHref} className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-accent-text">
+            Details <ChevronRight aria-hidden className="size-4" />
+          </Link>
+        )}
       </div>
       {!settled && onSettle && (
         <Button className="mt-4" block size="md" onClick={onSettle}>Settle up</Button>

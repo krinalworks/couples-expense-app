@@ -4,6 +4,7 @@ import {
   ArrowLeftRight, CircleAlert, Gift, HeartHandshake, Lock, Paperclip, Repeat, Search, SlidersHorizontal,
   User, Users, X, type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { RadioGroup } from "radix-ui";
 import type { ReactNode } from "react";
 import { categoryIcons, type Category } from "@/lib/categories";
@@ -70,8 +71,12 @@ export function CategoryChips({ categories, value, onChange, label = "Category" 
 
 export type ForChoice = "us" | "me" | "partner" | "treat";
 
-export function ForSelector({ value, onChange, partner, amountMinor, partnerShareMinor }: {
+export function ForSelector({ value, onChange, partner, amountMinor, partnerShareMinor, hint: hintOverride, tracking }: {
   value: ForChoice; onChange: (v: ForChoice) => void; partner: Person; amountMinor: number; partnerShareMinor: number;
+  /** Replaces the built-in line under the choices. */
+  hint?: string;
+  /** Tracking-only couples: nobody owes, so hide Partner and Treat. */
+  tracking?: boolean;
 }) {
   const options: { v: ForChoice; label: string; icon: LucideIcon }[] = [
     { v: "us", label: "Us", icon: Users },
@@ -85,17 +90,18 @@ export function ForSelector({ value, onChange, partner, amountMinor, partnerShar
     partner: amountMinor ? `For ${partner.name} · they owe ${formatMoney(amountMinor)}` : `You paid for ${partner.name}`,
     treat: "Your treat · nobody owes",
   }[value];
+  const shown = tracking ? options.filter((o) => o.v === "us" || o.v === "me") : options;
   return (
     <div>
-      <RadioGroup.Root aria-label="Who is it for" value={value} onValueChange={(v) => onChange(v as ForChoice)} orientation="horizontal" className="grid grid-cols-4 gap-2">
-        {options.map((o) => (
+      <RadioGroup.Root aria-label="Who is it for" value={value} onValueChange={(v) => onChange(v as ForChoice)} orientation="horizontal" className={cn("grid gap-2", tracking ? "grid-cols-2" : "grid-cols-4")}>
+        {shown.map((o) => (
           <RadioGroup.Item key={o.v} value={o.v} className={cn(chipBase, "h-14 flex-col justify-center gap-0.5 rounded-md px-1 text-[13px]")}>
             <o.icon aria-hidden className="size-4 shrink-0" />
             <span className="max-w-full truncate">{o.label}</span>
           </RadioGroup.Item>
         ))}
       </RadioGroup.Root>
-      <p aria-live="polite" className="mt-2 text-sm text-muted">{hint}</p>
+      <p aria-live="polite" className="mt-2 text-sm text-muted">{hintOverride ?? hint}</p>
     </div>
   );
 }
@@ -123,9 +129,9 @@ export function ExpenseRow({ e, href = "#", onRestore }: { e: ExpenseRowData; hr
     <div className="relative flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2/60 active:bg-surface-2">
       <CategoryIcon category={e.category} archived={e.deleted} />
       <div className="min-w-0 flex-1">
-        <a href={href} aria-label={label} className={cn("block truncate text-base font-semibold after:absolute after:inset-0 after:content-['']", e.deleted && "text-muted line-through")}>
+        <Link href={href} aria-label={label} className={cn("block truncate text-base font-semibold after:absolute after:inset-0 after:content-['']", e.deleted && "text-muted line-through")}>
           {e.title}
-        </a>
+        </Link>
         <div className="flex items-center gap-1.5 text-sm text-muted">
           <span className="truncate">{e.paidBy.name} paid{e.meta ? ` · ${e.meta}` : ""}</span>
           {e.isPrivate && <Lock aria-label="Private" className="size-3.5 shrink-0" />}
