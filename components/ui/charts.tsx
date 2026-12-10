@@ -165,7 +165,7 @@ export function MonthlyBars({ months, initial }: { months: { label: string; long
   const pad = { t: 26, b: 22 };
   const gap = 2;
   const n = months.length;
-  const bw = (w - gap * (n - 1)) / n;
+  const bw = Math.max(0, (w - gap * (n - 1)) / n);
   const max = Math.max(...months.map((m) => m.minor ?? 0), 1);
   const [sel, setSel] = useState<number | null>(initial ?? null);
   const barRefs = useRef<(SVGGElement | null)[]>([]);

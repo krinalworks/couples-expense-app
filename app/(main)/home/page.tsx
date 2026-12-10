@@ -48,7 +48,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <div className="grid gap-3 px-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-4">
         {!partner.userId && (
           <Banner icon={UserPlus} action={<Button size="sm" variant="secondary" onClick={() => router.push("/setup/invite")}>Invite</Button>}>
             {partner.name} hasn&apos;t joined yet. Everything you add now will be there when they do.

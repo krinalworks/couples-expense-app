@@ -47,6 +47,7 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
   const [splitOpen, setSplitOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
   const [triedSave, setTriedSave] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [clientId] = useState(() => crypto.randomUUID());
 
   const minor = parseAmount(amount) ?? 0;
@@ -114,7 +115,7 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
         <span className="size-11" />
       </header>
 
-      <div className="grid gap-5 px-4 pb-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-4">
         <AmountKeypad value={amount} onChange={(v) => { setAmount(v); save.setError(null); }} />
         {triedSave && !minor && <p role="alert" className="-mt-3 text-center text-sm text-danger-text">Enter an amount more than zero.</p>}
 
@@ -158,12 +159,16 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
             onChange={(v) => {
               if (v === "today") setDate(today());
               else if (v === "yesterday") setDate(addDays(today(), -1));
-              else (document.getElementById("pick-date") as HTMLInputElement | null)?.showPicker?.();
+              else setPicking(true);
             }}
           />
-          <label className="sr-only" htmlFor="pick-date">Pick a date</label>
-          <input id="pick-date" type="date" max={today()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="mt-2 h-10 rounded-md border border-border-input bg-surface px-3 text-sm" />
+          {(picking || dateChoice === "custom") && (
+            <label className="mt-3 flex items-center gap-3 text-sm">
+              <span className="font-semibold">Date</span>
+              <input type="date" max={today()} value={date} autoFocus={picking} onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="h-11 rounded-md border border-border-input bg-surface px-3 text-base" />
+            </label>
+          )}
         </div>
 
         {showNote ? (

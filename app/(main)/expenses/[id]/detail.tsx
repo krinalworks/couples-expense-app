@@ -57,7 +57,7 @@ export function ExpenseDetail() {
   return (
     <Screen>
       <BackHeader title="" back="/expenses" action={!x.deletedAt ? <Button variant="ghost" size="sm" icon={Pencil} onClick={() => router.push(`/expenses/${x.id}/edit`)}>Edit</Button> : undefined} />
-      <div className="grid gap-4 px-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-4">
         {x.deletedAt && (
           <Banner tone="warning" action={<Button size="sm" variant="secondary" icon={RotateCcw} loading={restore.pending} onClick={() => restore.run()}>Restore</Button>}>
             Deleted {ago(x.deletedAt)} by {nameOf(x.updatedBy)}. It&apos;s gone for good after 30 days.

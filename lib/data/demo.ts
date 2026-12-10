@@ -597,7 +597,8 @@ export const demo = {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const add = (on: string, amount: number, key: string, title: string | null, payer: Member, kind: Expense["splitKind"] = "rule") => {
-      const t = `${on}T${String(9 + Math.floor(rnd() * 12)).padStart(2, "0")}:00:00.000Z`;
+      const stamp = new Date(`${on}T${String(3 + Math.floor(rnd() * 12)).padStart(2, "0")}:00:00.000Z`);
+      const t = (stamp.getTime() > Date.now() ? new Date(Date.now() - 60_000) : stamp).toISOString();
       d2.expenses.push({
         id: uuid(), clientId: uuid(), coupleId, amountMinor: amount, currency: "INR", title, note: null, categoryId: cat(key), spentOn: on,
         paidBy: payer.id, scope: "shared", ownerMemberId: null, isPrivate: false, splitKind: kind, splitParams: null,
@@ -610,7 +611,7 @@ export const demo = {
       const dom = Number(day.slice(8));
       const who = () => (rnd() < 0.55 ? p : a);
       if (dom === 1) add(day, 4_500_000, "rent", "Rent", p);
-      if (dom === 5) add(day, 180_000 + Math.round(rnd() * 60_000), "utilities", "Electricity bill", a);
+      if (dom === 5) add(day, 180_000 + Math.round(rnd() * 600) * 100, "utilities", "Electricity bill", a);
       if (dom === 7) add(day, 99_900, "internet_phone", "Broadband", a);
       if (dom === 10) add(day, 600_000, "household_help", "Didi's salary", p);
       if (rnd() < 0.35) add(day, 40_000 + Math.round(rnd() * 180_000 / 100) * 100, "groceries", rnd() < 0.5 ? "Vegetables & fruit" : "Weekly groceries", who());
@@ -622,7 +623,18 @@ export const demo = {
       if (rnd() < 0.05) add(day, 50_000 + Math.round(rnd() * 150_000 / 100) * 100, "entertainment", "Movie", who());
     }
     d2.budgets.push({ coupleId, categoryId: null, amountMinor: 9_000_000 });
-    d2.settlements.push({ coupleId, id: uuid(), clientId: uuid(), fromMember: a.id, toMember: p.id, amountMinor: 1_500_000, method: "upi", settledOn: `${addMonths(monthOf(today()), -1)}-28`, note: null, createdBy: a.id, createdAt: now(), deletedAt: null });
+    // They settle up on the last day of every finished month.
+    for (let i = 3; i >= 1; i--) {
+      const m = addMonths(monthOf(today()), -i);
+      const end = `${m}-${String(daysIn(m)).padStart(2, "0")}`;
+      let n1 = 0;
+      for (const e of d2.expenses) if (e.spentOn <= end) n1 += e.shares[0].paidMinor - e.shares[0].owedMinor;
+      for (const st of d2.settlements) n1 += st.fromMember === p.id ? st.amountMinor : -st.amountMinor;
+      if (n1 !== 0) {
+        const from = n1 > 0 ? a : p;
+        d2.settlements.push({ coupleId, id: uuid(), clientId: uuid(), fromMember: from.id, toMember: from.id === p.id ? a.id : p.id, amountMinor: Math.abs(n1), method: "upi", settledOn: end, note: null, createdBy: from.id, createdAt: `${end}T18:00:00.000Z`, deletedAt: null });
+      }
+    }
     log(d2, coupleId, "partner_joined", a.id, null, "Aarav joined", "You're both in. Everything you add now shows up for both of you.");
     save(d2);
   },
