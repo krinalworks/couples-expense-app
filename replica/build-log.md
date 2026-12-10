@@ -39,17 +39,19 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S27 | 2026-12-10 | done | — | — |
 | S28 | 2026-12-10 | partial | photo, UPI ID | — |
 | S29 | 2026-12-10 | partial | settle period, currency, unlink link | — |
-| S30–S33 | — | not started | categories, notifications, security, plans (placeholder screens) | — |
-| S34 | 2026-12-10 | partial | Splitwise import, delete account | — |
+| S30–S32 | — | not started | categories, notifications, security (placeholder screens) | — |
+| S33 | 2026-12-10 | yes | plan, trial, renewal, upgrade through Razorpay, one-tap cancel (built in /replica-backend) | — |
+| S34 | 2026-12-10 | partial | Splitwise import (full JSON copy and account deletion added in /replica-backend) | — |
 | S35 | — | not started | unlink (placeholder screen) | — |
 | S36–S38 | — | later | store apps and phase 2, per the plan | — |
 
 ## Bigger than it looked
 
-- **Real-time across phones** works between tabs in one browser only. Two
-  real phones need Supabase realtime, which is `/replica-backend`.
+- **Real-time across phones**: done in `/replica-backend` with Supabase
+  Realtime; two separate browsers see each other's changes in about 0.2 s.
 - **Offline logging** (feature 34, a must-have) is not started. It needs a
   queue on the phone, a service worker, and replays that are safe to repeat
   (the `client_id` is already in place for that).
-- **Data isolation** is enforced and tested in `schema.sql`, not in the demo
-  layer, which keeps everything in one browser.
+- **Data isolation** is enforced and tested in `schema.sql`, and tested
+  again on real Supabase through the API (`e2e/isolation.mjs`). The demo
+  layer keeps everything in one browser. See `replica/backend.md`.

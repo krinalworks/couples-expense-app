@@ -11,7 +11,7 @@ import { bpsFromIncomes, computeShares } from "./split";
 import {
   DataError, type Activity, type ActivityType, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Gender, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
+  type PlanInfo, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
 } from "./types";
 
 /* ------------------------------------------------------------------ storage */
@@ -573,6 +573,15 @@ export const demo = {
     const { coupleId } = ctx(db);
     db.budgets = db.budgets.filter((b) => !(b.coupleId === coupleId && b.categoryId === categoryId));
     save(db);
+  },
+
+  /* ---- plan ---- */
+  async features(): Promise<PlanInfo> {
+    const db = load();
+    const { coupleId } = ctx(db);
+    const c = db.couples.find((x) => x.id === coupleId)!;
+    const trialEnds = new Date(new Date(c.createdAt).getTime() + 14 * 864e5).toISOString();
+    return { plan: trialEnds > now() ? "premium" : "free", features: [], trialEndsAt: trialEnds > now() ? trialEnds : null, subscription: null };
   },
 
   /* ---- activity ---- */

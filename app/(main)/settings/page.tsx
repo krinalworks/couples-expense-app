@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/overlay";
 import { Avatar } from "@/components/ui/people";
 import { ListGroup, ListRow } from "@/components/ui/primitives";
 import { api } from "@/lib/data";
-import { useCouple } from "@/lib/data/hooks";
+import { useCouple, useLive } from "@/lib/data/hooks";
 import { person } from "@/lib/view";
 
 // S27 Settings.
@@ -15,6 +15,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const toast = useToast();
   const c = useCouple();
+  const plan = useLive(() => api.features());
   if (!c.data) return null;
   const { me, partner, couple } = c.data;
   const rule = couple.splitRule;
@@ -41,7 +42,7 @@ export default function SettingsPage() {
           <ListRow icon={Users} label={partner.userId ? `Partner: ${partner.name}` : `Invite ${partner.name}`} value={partner.userId ? "Joined" : "Not joined"} href={partner.userId ? "/settings/couple" : "/setup/invite"} />
           <ListRow icon={HeartHandshake} label="How you split" value={split} href="/settings/couple" />
           <ListRow icon={Tags} label="Categories" href="/settings/categories" />
-          <ListRow icon={Crown} label="Plan" value="Free" href="/settings/plans" />
+          <ListRow icon={Crown} label="Plan" value={plan.data ? (plan.data.plan === "premium" ? "Premium" : "Free") : ""} href="/settings/plans" />
         </ListGroup>
         <ListGroup label="Data">
           <ListRow icon={Database} label="Download or import" href="/settings/data" />

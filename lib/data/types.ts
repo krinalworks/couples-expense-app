@@ -192,6 +192,13 @@ export interface MonthInsights {
   today: number | null; // day of month if this is the current month
 }
 
+export interface PlanInfo {
+  plan: "free" | "premium";
+  features: string[];
+  trialEndsAt: string | null;
+  subscription: { status: string; planCode: string; currentPeriodEnd: string | null } | null;
+}
+
 export interface Session {
   userId: Id;
   email: string;

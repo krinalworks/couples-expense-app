@@ -1,6 +1,6 @@
 feature,area,priority,original,reference,clone,notes
-"Own account per partner: sign up, sign in, sign out",auth,must,yes,Splitwise; Couplesplit,partial,Build: Email code sign-in and sign-out work against the demo data layer; real accounts need /replica-backend
-Sign in with Google and email one-time code,auth,must,no,new,partial,"a typed 6-digit code, not a magic link, so it works inside the installed web app; Sign in with Apple comes with the store apps (Apple requires it there when other social logins are offered) | Build: Email code only (demo code 123456); Google sign-in needs Supabase Auth"
+"Own account per partner: sign up, sign in, sign out",auth,must,yes,Splitwise; Couplesplit,yes,Backend: Supabase Auth email codes; own login each; sign out and sign out everywhere; tested on local Supabase
+Sign in with Google and email one-time code,auth,must,no,new,partial,"a typed 6-digit code, not a magic link, so it works inside the installed web app; Sign in with Apple comes with the store apps (Apple requires it there when other social logins are offered) | Build: Email code only (demo code 123456); Google sign-in needs your Google Cloud OAuth client | Backend: email code done (10-minute code, own template); Google needs your Google Cloud OAuth client"
 Phone number OTP sign in,auth,could,no,new,no,popular in India; SMS cost per login; consider WhatsApp OTP
 Create the couple space with Partner 1 and Partner 2 names,onboarding,must,yes,Couplesplit household; Splitwise group_type couple,yes,Build: S03-S05
 Profile photo per partner with initials fallback,onboarding,must,yes,Splitwise custom_picture,partial,Build: Initials avatars only; photo upload needs storage
@@ -37,11 +37,11 @@ Offline entry that syncs later,add expense,must,yes,Splitwise offline mode; Fair
 Auto-capture from bank and UPI notifications on Android,add expense,could,yes,Couplesplit,no,"phase 2, needs the Android app; check Google Play SMS and notification access rules first"
 Apple Pay capture through Shortcuts on iOS,add expense,could,yes,Couplesplit,no,phase 2; less relevant in India where UPI dominates
 EMI / installment purchases tracked month by month,add expense,could,yes,Couplesplit; Fairmony,no,EMIs are common in India
-Real-time sync on both phones,sync,must,yes,Couplesplit; Fairmony,partial,partner sees it in under 2 seconds | Build: Live between tabs in one browser (demo); across phones needs Supabase realtime
-"Totals and balance computed on the server, identical on both phones",sync,must,no,new,partial,Splitwise computes totals on device and they can differ | Build: One calculation shared by both views in the demo layer; server-side in schema.sql
+Real-time sync on both phones,sync,must,yes,Couplesplit; Fairmony,yes,partner sees it in under 2 seconds | Backend: Supabase Realtime private channels; partner sees it in about 0.2 s across two browsers
+"Totals and balance computed on the server, identical on both phones",sync,must,no,new,yes,Splitwise computes totals on device and they can differ | Build: One calculation shared by both views in the demo layer; server-side in schema.sql | Backend: balance view and insights_month in the database
 Simultaneous edits handled with a visible rule,sync,must,no,new,partial,version check or last write wins with history | Build: Version check rejects a stale edit with a clear message; no merge view yet
-"Push when the partner adds, edits or deletes a shared expense",notifications,must,yes,Couplesplit; Splitwise,no,Web Push; on iPhone only once the app is added to the Home Screen (iOS 16.4+)
-"Notification settings per type, with quiet hours",notifications,should,yes,Splitwise notification settings,no,quiet hours new
+"Push when the partner adds, edits or deletes a shared expense",notifications,must,yes,Couplesplit; Splitwise,partial,Web Push; on iPhone only once the app is added to the Home Screen (iOS 16.4+) | Backend: server side done and tested (/api/hooks/activity skips the actor and respects privacy); needs the installable app's service worker and a turn-on prompt
+"Notification settings per type, with quiet hours",notifications,should,yes,Splitwise notification settings,partial,quiet hours new | Backend: enforced by the push route; settings screen not built
 Activity feed of changes,activity,must,yes,Splitwise,yes,Build: S26 with unread markers
 Edit history on each expense,expense detail,should,yes,Splitwise system comments,no,
 Comments on an expense,expense detail,could,yes,Splitwise; Honeydue,no,
@@ -99,24 +99,24 @@ Partner can pause a split change to talk it over,settings,could,yes,Couplesplit,
 Incomes for the income-based split,settings,must,yes,Couplesplit; Fairmony,yes,
 Dark mode,settings,should,no,new,partial,"not verified on references | Build: Tokens and components support dark mode; follows the system setting, no in-app switch yet"
 Hindi and other Indian languages,settings,could,yes,Splitwise 7+ languages; Couplesplit 6,no,English first
-Complete data isolation between couples,security,must,no,new (architecture),partial,row-level rules on couple_id; storage keyed by couple; tested with a second couple | Build: RLS written and tested in schema.sql; the demo layer is single-browser
+Complete data isolation between couples,security,must,no,new (architecture),yes,"row-level rules on couple_id; storage keyed by couple; tested with a second couple | Build: RLS written and tested in schema.sql; the demo layer is single-browser | Backend: RLS on every table, writes only through checked functions, private realtime channels; tested with a second couple and a signed-out visitor"
 Personal expenses private to their owner,privacy,should,yes,Couplesplit; Fairmony,partial,off until the couple turns it on (your decision); the partner sees the monthly personal total unless its owner hides it | Build: Private flag and filtering done; switch shown when personal space is on
 "App lock with Face ID, fingerprint or PIN",security,should,yes,Couplesplit Face ID,no,web app: PIN or passkey unlock; Face ID and fingerprint with the store apps
-Signed-in devices and sign out everywhere,security,should,no,new,no,
+Signed-in devices and sign out everywhere,security,should,no,new,partial,Backend: sign out on all devices works; no device list
 "Unlink the couple: settle, export, separate",data,must,no,new,no,
-Delete account and data in the app,data,must,no,new,no,Apple requires it for apps with sign-up
+Delete account and data in the app,data,must,no,new,yes,"Apple requires it for apps with sign-up | Backend: /api/account/delete: cancels billing, closes the couple, deletes the login; tested"
 Export to CSV,data,should,yes,Splitwise; Fairmony,yes,"downloading all your own data is free (needed to unlink); premium adds filtered exports | Build: S34, with formula-safe cells"
 Monthly report as PDF,data,could,no,new,no,
 Import history from a Splitwise CSV,data,should,yes,Couplesplit,no,acquisition lever
 Full backup to JSON,data,could,yes,Splitwise Pro,no,
-One subscription covers both partners,subscription,must,yes,Couplesplit; Fairmony; Splitwise Pro Duo,no,"entitlement on the couple, not the store account"
-Plans screen and subscription management,subscription,must,yes,Splitwise; Couplesplit; Fairmony,no,restore purchases arrives with the store apps
-Entitlements and feature flags by plan,subscription,must,no,new (architecture),no,
+One subscription covers both partners,subscription,must,yes,Couplesplit; Fairmony; Splitwise Pro Duo,yes,"entitlement on the couple, not the store account | Backend: entitlement on the couple; webhook tested with signed test events"
+Plans screen and subscription management,subscription,must,yes,Splitwise; Couplesplit; Fairmony,yes,restore purchases arrives with the store apps | Backend: S33 with upgrade (Razorpay Checkout) and one-tap cancel; needs your Razorpay test keys to try a payment
+Entitlements and feature flags by plan,subscription,must,no,new (architecture),yes,"Backend: plan_features, couple_plan and require_feature in the database"
 Unlimited expense logging on the free plan,subscription,must,no,new,yes,Splitwise free: 4 a day; Fairmony free: 3 a day | Build: No limits in the app
-Free trial for the couple,subscription,should,yes,Couplesplit 14 days,no,
+Free trial for the couple,subscription,should,yes,Couplesplit 14 days,yes,Backend: 14 days of Premium from create_couple
 No ads,subscription,should,yes,Couplesplit; Splitwise Pro,yes,
 Invite another couple: both get a free month,subscription,could,yes,Couplesplit,no,
-Web checkout with UPI AutoPay and cards,subscription,must,no,new,no,Razorpay Subscriptions; the only billing while the product is a web app
+Web checkout with UPI AutoPay and cards,subscription,must,no,new,partial,Razorpay Subscriptions; the only billing while the product is a web app | Backend: routes and webhook done and tested; a real test payment needs your Razorpay test keys and plans
 "Currency per expense, stored with the rate to base currency",multi-currency,should,yes,Splitwise; Couplesplit,no,"schema now, UI later"
 Convert balances to the base currency,multi-currency,could,yes,Splitwise Pro,no,
 Trips with their own budget and currency,trips,could,yes,Couplesplit,no,phase 2

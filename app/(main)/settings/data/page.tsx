@@ -1,8 +1,10 @@
 "use client";
 
-import { Download, FileUp, Trash2 } from "lucide-react";
+import { Download, FileJson, FileUp, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { BackHeader, Screen } from "@/components/app/screen";
-import { useToast } from "@/components/ui/overlay";
+import { ConfirmDialog, useToast } from "@/components/ui/overlay";
 import { Banner, Button, Card, CardTitle } from "@/components/ui/primitives";
 import { api } from "@/lib/data";
 import { useAction, useCouple } from "@/lib/data/hooks";
@@ -18,6 +20,14 @@ const csvCell = (v: string | number | null | undefined) => {
 // S34 Your data: CSV download now; import and account deletion later.
 export default function DataPage() {
   const toast = useToast();
+  const router = useRouter();
+  const [confirm, setConfirm] = useState(false);
+  const del = useAction(async () => {
+    const r = await fetch("/api/account/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: "DELETE" }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? "Couldn't delete your account. Try again.");
+    await api.signOut();
+    router.replace("/welcome");
+  });
   const c = useCouple();
   const exp = useAction(async () => {
     const { me, partner } = c.data!;
@@ -50,12 +60,29 @@ export default function DataPage() {
           <Button icon={Download} loading={exp.pending} onClick={() => exp.run()}>Download CSV</Button>
           {exp.error && <Banner tone="danger">{exp.error}</Banner>}
         </Card>
+        {!api.isDemo && (
+          <Card className="grid gap-3">
+            <CardTitle>Full copy</CardTitle>
+            <p className="text-sm text-muted">Everything in one file: expenses, shares, payments between you, categories and budgets. For your records or another app.</p>
+            <Button variant="secondary" icon={FileJson} onClick={() => { const a = document.createElement("a"); a.href = "/api/export?format=json"; a.download = ""; a.click(); }}>Download full copy (JSON)</Button>
+          </Card>
+        )}
         <Card className="grid gap-2">
           <CardTitle>Coming next</CardTitle>
           <p className="flex items-center gap-2 text-sm text-muted"><FileUp aria-hidden className="size-4" /> Import from a Splitwise CSV export</p>
-          <p className="flex items-center gap-2 text-sm text-muted"><Trash2 aria-hidden className="size-4" /> Delete your account</p>
         </Card>
+        {!api.isDemo && (
+          <Card className="grid gap-3">
+            <CardTitle>Delete your account</CardTitle>
+            <p className="text-sm text-muted">Deletes your login and stops any subscription you pay for. Your shared space closes for both of you, and your partner has 30 days to download their copy before it&apos;s erased.</p>
+            <Button variant="danger" icon={Trash2} loading={del.pending} onClick={() => setConfirm(true)}>Delete my account</Button>
+            {del.error && <Banner tone="danger">{del.error}</Banner>}
+          </Card>
+        )}
       </div>
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete your account?" destructive confirmLabel="Delete" typeToConfirm="delete"
+        body="This can't be undone. Download your data first if you want a copy."
+        onConfirm={() => { setConfirm(false); del.run(); }} />
     </Screen>
   );
 }
