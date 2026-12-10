@@ -1,0 +1,89 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 266,
+    "height": 470
+  },
+  "clone": {
+    "width": 390,
+    "height": 689
+  },
+  "compared_at": {
+    "width": 266,
+    "height": 470
+  },
+  "height_delta_pct": 0.0,
+  "score": 16.1,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 374,
+      "cells": 108,
+      "where": "middle centre"
+    },
+    {
+      "x": 0,
+      "y": 352,
+      "w": 264,
+      "h": 118,
+      "cells": 51,
+      "where": "bottom centre"
+    },
+    {
+      "x": 198,
+      "y": 88,
+      "w": 44,
+      "h": 88,
+      "cells": 6,
+      "where": "top right"
+    },
+    {
+      "x": 154,
+      "y": 176,
+      "w": 44,
+      "h": 22,
+      "cells": 2,
+      "where": "middle right"
+    },
+    {
+      "x": 220,
+      "y": 176,
+      "w": 22,
+      "h": 22,
+      "cells": 1,
+      "where": "middle right"
+    },
+    {
+      "x": 198,
+      "y": 198,
+      "w": 22,
+      "h": 22,
+      "cells": 1,
+      "where": "middle right"
+    },
+    {
+      "x": 132,
+      "y": 352,
+      "w": 22,
+      "h": 22,
+      "cells": 1,
+      "where": "bottom centre"
+    },
+    {
+      "x": 22,
+      "y": 462,
+      "w": 22,
+      "h": 8,
+      "cells": 1,
+      "where": "bottom left"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-splitwise-store-03.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/add-short.png"
+  },
+  "diff_image": "replica/diffs/sw-add.png"
+}

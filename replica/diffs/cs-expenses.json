@@ -1,0 +1,65 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 248,
+    "height": 540
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 248,
+    "height": 537
+  },
+  "height_delta_pct": -0.6,
+  "score": 14.8,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 420,
+      "cells": 184,
+      "where": "middle centre"
+    },
+    {
+      "x": 0,
+      "y": 440,
+      "w": 240,
+      "h": 100,
+      "cells": 38,
+      "where": "bottom centre"
+    },
+    {
+      "x": 0,
+      "y": 520,
+      "w": 40,
+      "h": 20,
+      "cells": 2,
+      "where": "bottom left"
+    },
+    {
+      "x": 120,
+      "y": 100,
+      "w": 20,
+      "h": 20,
+      "cells": 1,
+      "where": "top centre"
+    },
+    {
+      "x": 60,
+      "y": 520,
+      "w": 20,
+      "h": 20,
+      "cells": 1,
+      "where": "bottom left"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-couplesplit-store-03.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/expenses.png"
+  },
+  "diff_image": "replica/diffs/cs-expenses.png"
+}

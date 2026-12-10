@@ -1,0 +1,57 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 266,
+    "height": 470
+  },
+  "clone": {
+    "width": 390,
+    "height": 689
+  },
+  "compared_at": {
+    "width": 266,
+    "height": 470
+  },
+  "height_delta_pct": 0.0,
+  "score": 20.5,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 470,
+      "cells": 178,
+      "where": "middle centre"
+    },
+    {
+      "x": 198,
+      "y": 396,
+      "w": 66,
+      "h": 74,
+      "cells": 8,
+      "where": "bottom right"
+    },
+    {
+      "x": 0,
+      "y": 88,
+      "w": 22,
+      "h": 22,
+      "cells": 1,
+      "where": "top left"
+    },
+    {
+      "x": 242,
+      "y": 374,
+      "w": 22,
+      "h": 22,
+      "cells": 1,
+      "where": "bottom right"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-splitwise-store-02.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/expenses-short.png"
+  },
+  "diff_image": "replica/diffs/sw-expenses.png"
+}

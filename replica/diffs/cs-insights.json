@@ -1,0 +1,73 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 248,
+    "height": 540
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 248,
+    "height": 537
+  },
+  "height_delta_pct": -0.6,
+  "score": 23.3,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 320,
+      "cells": 105,
+      "where": "top centre"
+    },
+    {
+      "x": 0,
+      "y": 360,
+      "w": 240,
+      "h": 180,
+      "cells": 66,
+      "where": "bottom centre"
+    },
+    {
+      "x": 140,
+      "y": 320,
+      "w": 100,
+      "h": 60,
+      "cells": 13,
+      "where": "middle right"
+    },
+    {
+      "x": 0,
+      "y": 320,
+      "w": 60,
+      "h": 80,
+      "cells": 9,
+      "where": "bottom left"
+    },
+    {
+      "x": 120,
+      "y": 280,
+      "w": 40,
+      "h": 20,
+      "cells": 2,
+      "where": "middle centre"
+    },
+    {
+      "x": 100,
+      "y": 320,
+      "w": 40,
+      "h": 20,
+      "cells": 2,
+      "where": "middle centre"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-couplesplit-store-06.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/insights.png"
+  },
+  "diff_image": "replica/diffs/cs-insights.png"
+}

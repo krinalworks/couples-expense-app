@@ -1,0 +1,41 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 248,
+    "height": 540
+  },
+  "clone": {
+    "width": 390,
+    "height": 844
+  },
+  "compared_at": {
+    "width": 248,
+    "height": 537
+  },
+  "height_delta_pct": -0.6,
+  "score": 14.5,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 540,
+      "cells": 234,
+      "where": "middle centre"
+    },
+    {
+      "x": 20,
+      "y": 260,
+      "w": 20,
+      "h": 20,
+      "cells": 1,
+      "where": "middle left"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-couplesplit-store-05.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/settle.png"
+  },
+  "diff_image": "replica/diffs/cs-settle.png"
+}

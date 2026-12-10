@@ -78,7 +78,7 @@ Fixed / variable / extra tags on categories,insights,could,yes,Couplesplit,no,
 "Monthly recap story, shareable",insights,could,yes,Couplesplit Monthly Wrapped,no,phase 2
 Monthly shared budget,budgets,must,yes,Couplesplit,yes,"Build: S20, with a daily allowance"
 Category budget limits,budgets,should,yes,Couplesplit,no,
-"Budget alerts to both partners at 80, 90 and 100%",budgets,should,yes,Couplesplit,no,
+"Budget alerts to both partners at 80, 90 and 100%",budgets,should,yes,Couplesplit,partial,Test: 80/90/100% alerts reach both partners' Activity (F10-H1); phone push waits on the installable app
 Copy last month's budgets,budgets,could,no,new,no,
 Shared savings goals with target and date,goals,should,no,new (Couplesplit goals are personal only),no,
 Contributions to a goal by each partner,goals,should,no,new,no,
@@ -108,7 +108,7 @@ Delete account and data in the app,data,must,no,new,yes,"Apple requires it for a
 Export to CSV,data,should,yes,Splitwise; Fairmony,yes,"downloading all your own data is free (needed to unlink); premium adds filtered exports | Build: S34, with formula-safe cells"
 Monthly report as PDF,data,could,no,new,no,
 Import history from a Splitwise CSV,data,should,yes,Couplesplit,no,acquisition lever
-Full backup to JSON,data,could,yes,Splitwise Pro,no,
+Full backup to JSON,data,could,yes,Splitwise Pro,yes,"Backend: /api/export?format=json, every row the couple can see; free"
 One subscription covers both partners,subscription,must,yes,Couplesplit; Fairmony; Splitwise Pro Duo,yes,"entitlement on the couple, not the store account | Backend: entitlement on the couple; webhook tested with signed test events"
 Plans screen and subscription management,subscription,must,yes,Splitwise; Couplesplit; Fairmony,yes,restore purchases arrives with the store apps | Backend: S33 with upgrade (Razorpay Checkout) and one-tap cancel; needs your Razorpay test keys to try a payment
 Entitlements and feature flags by plan,subscription,must,no,new (architecture),yes,"Backend: plan_features, couple_plan and require_feature in the database"
@@ -122,7 +122,7 @@ Convert balances to the base currency,multi-currency,could,yes,Splitwise Pro,no,
 Trips with their own budget and currency,trips,could,yes,Couplesplit,no,phase 2
 "Indian number grouping (₹1,23,456)",localisation,must,no,new,yes,
 iOS and Android apps,platform,could,yes,Splitwise; Couplesplit,no,"after the web app (your decision): wrap the same app for the stores, with RevenueCat and Sign in with Apple"
-Partners on different phones share one couple,platform,must,yes,Couplesplit,partial,Build: Two tabs act as two phones in the demo
+Partners on different phones share one couple,platform,must,yes,Couplesplit,yes,"Build: Two tabs act as two phones in the demo | Test: two separate accounts in separate browsers share one couple, live (F02-H1, F03-H1); real phones on mobile data are manual check M-4"
 Responsive web app,platform,must,yes,Splitwise,yes,"the first release: mobile-first, same app on a laptop | Build: Checked at 390 and 1440 wide"
 "Installable web app: add to Home Screen, offline app shell",platform,must,no,new,no,"PWA; prompt to install early, because push and safe offline storage on iPhone need it"
 "Screen readers, large text and contrast",accessibility,must,yes,"Couplesplit (VoiceOver, TalkBack)",partial,Build: No axe violations on built screens; screen-reader walkthrough not done yet

@@ -1,0 +1,33 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 266,
+    "height": 470
+  },
+  "clone": {
+    "width": 390,
+    "height": 689
+  },
+  "compared_at": {
+    "width": 266,
+    "height": 470
+  },
+  "height_delta_pct": 0.0,
+  "score": 8.4,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 470,
+      "cells": 182,
+      "where": "middle centre"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-splitwise-store-05.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/detail-short.png"
+  },
+  "diff_image": "replica/diffs/sw-detail.png"
+}

@@ -45,3 +45,6 @@ next-env.d.ts
 e2e/results.json
 test-results/
 playwright-report/
+
+# diff images contain the reference apps’ screens; keep them out of a public repo
+replica/diffs/*.png

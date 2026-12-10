@@ -1,0 +1,57 @@
+{
+  "mode": "layout",
+  "original": {
+    "width": 266,
+    "height": 470
+  },
+  "clone": {
+    "width": 390,
+    "height": 689
+  },
+  "compared_at": {
+    "width": 266,
+    "height": 470
+  },
+  "height_delta_pct": 0.0,
+  "score": 19.7,
+  "verdict": "different",
+  "regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 440,
+      "cells": 163,
+      "where": "middle centre"
+    },
+    {
+      "x": 22,
+      "y": 440,
+      "w": 132,
+      "h": 30,
+      "cells": 8,
+      "where": "bottom left"
+    },
+    {
+      "x": 220,
+      "y": 88,
+      "w": 44,
+      "h": 22,
+      "cells": 2,
+      "where": "top right"
+    },
+    {
+      "x": 220,
+      "y": 462,
+      "w": 44,
+      "h": 8,
+      "cells": 2,
+      "where": "bottom right"
+    }
+  ],
+  "files": {
+    "original": "/tmp/claude-0/s/138863633212/scratchpad/crops/ref-splitwise-store-01.png",
+    "clone": "/tmp/claude-0/s/138863633212/scratchpad/clone/home-short.png"
+  },
+  "diff_image": "replica/diffs/sw-home.png"
+}
