@@ -1,0 +1,64 @@
+  AAA   17.36:1  text                     on bg                   
+  AAA   15.97:1  text                     on surface              
+  AAA   14.13:1  text                     on surface-2            
+  AAA    7.86:1  text-muted               on bg                   
+  AAA    7.23:1  text-muted               on surface              
+  AA     6.40:1  text-muted               on surface-2            
+  AAA    8.67:1  accent-text              on bg                   
+  AAA    7.98:1  accent-text              on surface              
+  AA     5.52:1  on-accent                on accent               
+  AA     6.77:1  on-accent                on accent-hover         
+  AAA    9.33:1  on-accent-soft           on accent-soft          
+  AAA   16.26:1  on-inverse               on inverse              
+  AAA    8.88:1  danger-text              on bg                   
+  AAA    8.17:1  danger-text              on surface              
+  AA     5.10:1  on-danger                on danger               
+  AAA    9.20:1  on-danger-soft           on danger-soft          
+  AAA   10.08:1  success-text             on bg                   
+  AAA    9.27:1  success-text             on surface              
+  AAA   10.03:1  on-success-soft          on success-soft         
+  AAA    9.85:1  warning-text             on surface              
+  AAA    9.77:1  on-warning-soft          on warning-soft         
+  AAA    9.27:1  money-in                 on surface              
+  AAA   10.08:1  money-in                 on bg                   
+  AAA    8.21:1  money-out                on surface              
+  AAA    8.93:1  money-out                on bg                   
+  AAA    7.23:1  chart-ink                on surface              
+  PASS   4.21:1  border-input             on surface              ui
+  PASS   4.58:1  border-input             on bg                   ui
+  PASS   3.73:1  border-input             on surface-2            ui
+  PASS   3.24:1  accent                   on surface              ui
+  PASS   3.52:1  accent                   on bg                   ui
+  AAA    7.06:1  accent-text              on surface-2            
+  AAA   11.13:1  text                     on partner-blue-tint    
+  AAA   11.08:1  text                     on partner-coral-tint   
+  AAA   10.74:1  text                     on partner-teal-tint    
+  AAA   10.35:1  text                     on partner-amber-tint   
+  AAA   11.51:1  text                     on partner-pink-tint    
+  AAA   10.81:1  text                     on partner-green-tint   
+  AAA   10.48:1  text                     on partner-violet-tint  
+  AAA   11.08:1  text                     on partner-red-tint     
+  PASS   7.22:1  category-green-ink       on category-green-tint  ui
+  PASS   6.98:1  category-indigo-ink      on category-indigo-tint ui
+  PASS   7.17:1  category-amber-ink       on category-amber-tint  ui
+  PASS   7.05:1  category-sky-ink         on category-sky-tint    ui
+  PASS   7.07:1  category-teal-ink        on category-teal-tint   ui
+  PASS   7.25:1  category-lime-ink        on category-lime-tint   ui
+  PASS   7.13:1  category-stone-ink       on category-stone-tint  ui
+  PASS   7.02:1  category-orange-ink      on category-orange-tint ui
+  PASS   6.86:1  category-red-ink         on category-red-tint    ui
+  PASS   7.20:1  category-brown-ink       on category-brown-tint  ui
+  PASS   7.04:1  category-slate-ink       on category-slate-tint  ui
+  PASS   7.19:1  category-yellow-ink      on category-yellow-tint ui
+  PASS   7.01:1  category-blue-ink        on category-blue-tint   ui
+  PASS   7.06:1  category-zinc-ink        on category-zinc-tint   ui
+  PASS   7.12:1  category-emerald-ink     on category-emerald-tint ui
+  PASS   6.76:1  category-rose-ink        on category-rose-tint   ui
+  PASS   6.84:1  category-pink-ink        on category-pink-tint   ui
+  PASS   6.90:1  category-purple-ink      on category-purple-tint ui
+  PASS   6.95:1  category-violet-ink      on category-violet-tint ui
+  PASS   6.88:1  category-fuchsia-ink     on category-fuchsia-tint ui
+  PASS   7.16:1  category-cyan-ink        on category-cyan-tint   ui
+  PASS   7.04:1  category-gray-ink        on category-gray-tint   ui
+
+  62 pairs, 0 failing AA

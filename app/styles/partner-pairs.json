@@ -1,0 +1,36 @@
+{
+  "partner_pairs": {
+    "blue+coral": true,
+    "blue+teal": true,
+    "blue+amber": true,
+    "blue+pink": true,
+    "blue+green": true,
+    "blue+violet": false,
+    "blue+red": true,
+    "coral+teal": true,
+    "coral+amber": false,
+    "coral+pink": false,
+    "coral+green": false,
+    "coral+violet": true,
+    "coral+red": false,
+    "teal+amber": true,
+    "teal+pink": false,
+    "teal+green": false,
+    "teal+violet": true,
+    "teal+red": false,
+    "amber+pink": true,
+    "amber+green": false,
+    "amber+violet": true,
+    "amber+red": false,
+    "pink+green": true,
+    "pink+violet": true,
+    "pink+red": false,
+    "green+violet": true,
+    "green+red": false,
+    "violet+red": true
+  },
+  "defaults": {
+    "partner-slot-1": "teal",
+    "partner-slot-2": "coral"
+  }
+}

@@ -1,0 +1,137 @@
+feature,area,priority,original,reference,clone,notes
+"Own account per partner: sign up, sign in, sign out",auth,must,yes,Splitwise; Couplesplit,no,
+Sign in with Google and email one-time code,auth,must,no,new,no,"a typed 6-digit code, not a magic link, so it works inside the installed web app; Sign in with Apple comes with the store apps (Apple requires it there when other social logins are offered)"
+Phone number OTP sign in,auth,could,no,new,no,popular in India; SMS cost per login; consider WhatsApp OTP
+Create the couple space with Partner 1 and Partner 2 names,onboarding,must,yes,Couplesplit household; Splitwise group_type couple,no,
+Profile photo per partner with initials fallback,onboarding,must,yes,Splitwise custom_picture,no,
+Optional gender with inclusive options,onboarding,could,no,new (your brief),no,never required; includes non-binary and prefer not to say; never drives UI colour
+Partner colour used in avatars and charts,onboarding,should,no,new,no,replaces gendered colour coding
+"Pick the default split during onboarding: 50/50, by income, custom %",onboarding,must,yes,Couplesplit; Fairmony,no,
+Base currency defaults to INR,onboarding,must,yes,Splitwise default_currency,no,ship INR-only UI first; schema multi-currency from day one
+Resume onboarding where it was left,onboarding,should,no,new,no,
+"Invite partner by link shared to WhatsApp, SMS or copy",partner linking,must,yes,Splitwise invite_link; Couplesplit,no,WhatsApp first for India
+Join with a short invite code or QR,partner linking,should,no,new,no,fallback when the link opens on the wrong device
+Use the app solo before the partner joins (placeholder partner),partner linking,must,yes,Splitwise unregistered users,no,
+Partner claims the placeholder on join and keeps its history,partner linking,must,no,new,no,
+One active couple per account,partner linking,must,no,new,no,unique membership; must leave before joining another
+Revoke or regenerate the invite,partner linking,should,no,new,no,
+Invite links open the app directly (deferred deep link after install),partner linking,should,yes,Couplesplit 1.9.4,no,"web app first: the link opens the join page at once, nothing to install; deferred deep links matter once the store apps exist"
+"Add an expense: amount, category, who paid",add expense,must,yes,Splitwise; Couplesplit; Fairmony,no,
+Keypad opens first; description optional,add expense,must,no,new,no,"Splitwise requires a description; target 3 taps + amount, under 5 seconds"
+Payer defaults to whoever is logging; one tap to switch,add expense,must,yes,Splitwise (Paid by you and split equally),no,
+For: Us / Me / Partner on every expense,add expense,must,yes,Couplesplit Ours/Mine,no,one control instead of split menus
+"Mark an expense as a treat (paid, nobody owes)",add expense,should,yes,Fairmony,no,
+"Override the split on one expense: equal, %, exact, shares",add expense,must,yes,Splitwise split options; Couplesplit override,no,
+Fixed rounding rule for odd paise,add expense,must,no,new,no,deterministic; shown in the split editor
+Date defaults to today; date picker to change,add expense,must,yes,Splitwise,no,
+Notes on an expense,add expense,should,yes,Splitwise details,no,
+Attach a receipt photo,add expense,should,yes,Splitwise receipt,no,premium candidate
+Receipt scanning prefills amount and merchant,add expense,could,yes,Splitwise Pro,no,phase 2; third-party OCR
+Smart category suggestion from title and history,add expense,should,no,new,no,
+Quick-add chips for frequent expenses,add expense,should,no,new,no,2 taps for repeat purchases
+Duplicate hint when both partners log the same bill,add expense,should,no,new,no,"same amount, day and category"
+Natural-language entry (450 groceries Aarav paid),add expense,could,no,new,no,AI parse; keypad stays the main path
+Home-screen widget: month total and quick add,add expense,could,yes,Couplesplit This month widget,no,needs the store apps; a web app cannot add widgets
+App icon shortcut to add an expense,add expense,should,no,new,no,web app manifest shortcuts: Android and desktop; not on iPhone
+Offline entry that syncs later,add expense,must,yes,Splitwise offline mode; Fairmony,no,idempotent client IDs
+Auto-capture from bank and UPI notifications on Android,add expense,could,yes,Couplesplit,no,"phase 2, needs the Android app; check Google Play SMS and notification access rules first"
+Apple Pay capture through Shortcuts on iOS,add expense,could,yes,Couplesplit,no,phase 2; less relevant in India where UPI dominates
+EMI / installment purchases tracked month by month,add expense,could,yes,Couplesplit; Fairmony,no,EMIs are common in India
+Real-time sync on both phones,sync,must,yes,Couplesplit; Fairmony,no,partner sees it in under 2 seconds
+"Totals and balance computed on the server, identical on both phones",sync,must,no,new,no,Splitwise computes totals on device and they can differ
+Simultaneous edits handled with a visible rule,sync,must,no,new,no,version check or last write wins with history
+"Push when the partner adds, edits or deletes a shared expense",notifications,must,yes,Couplesplit; Splitwise,no,Web Push; on iPhone only once the app is added to the Home Screen (iOS 16.4+)
+"Notification settings per type, with quiet hours",notifications,should,yes,Splitwise notification settings,no,quiet hours new
+Activity feed of changes,activity,must,yes,Splitwise,no,
+Edit history on each expense,expense detail,should,yes,Splitwise system comments,no,
+Comments on an expense,expense detail,could,yes,Splitwise; Honeydue,no,
+Gentle reminder to the partner (please add the cab),notifications,could,yes,Couplesplit (store screenshot 1),no,
+Weekly summary notification,notifications,could,yes,Couplesplit weekly review,no,
+Daily log grouped by day with day totals,expenses,must,yes,Couplesplit; Splitwise,no,
+"Search expenses by text, notes and amount",expenses,must,yes,Splitwise Pro; Couplesplit,no,free here; Splitwise gates it
+"Filter by date range, category, payer and Us/Me",expenses,must,yes,Fairmony; Couplesplit,no,
+Edit an expense,expenses,must,yes,Splitwise; Couplesplit; Fairmony,no,
+Delete with undo,expenses,must,yes,Splitwise,no,
+Restore a deleted expense,expenses,should,yes,Splitwise,no,
+Swipe actions on expense rows,expenses,could,no,new,no,
+Live balance: who owes whom,balance,must,yes,Splitwise; Couplesplit; Fairmony,no,
+Balance breakdown: how we got here,balance,should,yes,Couplesplit,no,
+Settle everything or only through last period,balance,should,yes,Couplesplit,no,
+"Settlement periods: monthly, twice a month, every two weeks",balance,could,yes,Couplesplit,no,
+"Record a settlement: amount, method, date",balance,must,yes,Splitwise; Couplesplit,no,
+"Pay through a UPI payment link, then confirm",balance,should,no,new,no,opens any UPI app; the app never moves money; needs the partner's UPI ID
+Share a settle summary to WhatsApp,balance,could,yes,Couplesplit,no,
+Settlement history,balance,must,yes,Fairmony; Splitwise,no,
+Tracking-only mode for couples who pool money (no balance),balance,should,no,new (your brief: splitting optional),no,
+Home: month total against budget,insights,must,yes,Couplesplit,no,
+"Who paid how much, in amount and %",insights,must,yes,Couplesplit Who put in what,no,
+Category breakdown: donut and list,insights,must,yes,Splitwise Pro charts; Couplesplit,no,
+Tap a category to see its expenses,insights,must,yes,Couplesplit 2.0.2,no,Splitwise users asked for this
+Daily spending chart for the month,insights,must,yes,Couplesplit,no,
+Month-over-month comparison,insights,must,yes,Couplesplit spending trend,no,
+Yearly report,insights,must,no,new (your brief),no,
+Every chart says whether it shows Us or Me,insights,must,no,new,no,fixes a Splitwise review complaint
+"Pace against usual, or against last month on the same day",insights,should,yes,Couplesplit Pulse,no,
+Personal insights visible only to their owner,insights,should,yes,Couplesplit; Fairmony,no,
+Month-end projection,insights,could,yes,Couplesplit 2.0.2,no,
+Fixed / variable / extra tags on categories,insights,could,yes,Couplesplit,no,
+"Monthly recap story, shareable",insights,could,yes,Couplesplit Monthly Wrapped,no,phase 2
+Monthly shared budget,budgets,must,yes,Couplesplit,no,
+Category budget limits,budgets,should,yes,Couplesplit,no,
+"Budget alerts to both partners at 80, 90 and 100%",budgets,should,yes,Couplesplit,no,
+Copy last month's budgets,budgets,could,no,new,no,
+Shared savings goals with target and date,goals,should,no,new (Couplesplit goals are personal only),no,
+Contributions to a goal by each partner,goals,should,no,new,no,
+Goal progress card on Home,goals,could,no,new,no,
+"Recurring expenses: weekly, fortnightly, monthly, yearly",recurring,must,yes,Splitwise; Couplesplit,no,
+All recurring expenses in one list on mobile,recurring,must,no,new,no,Splitwise mobile cannot list them
+Bills calendar with a reminder before each due date,recurring,should,yes,Couplesplit fixed payments,no,
+Auto-post a recurring expense or ask first,recurring,should,yes,Couplesplit,no,
+Suggest a recurring expense when a charge repeats,recurring,could,yes,Couplesplit,no,
+Built-in categories for Indian households,categories,must,yes,Splitwise; Couplesplit (70+),no,own names and icons
+"Custom categories: name, icon, colour",categories,should,yes,Fairmony Premium,no,
+Subcategories,categories,could,yes,Splitwise,no,
+"Edit profile: name, photo, colour",settings,must,yes,Splitwise,no,
+"Couple settings: names, default split, period, currency",settings,must,yes,Couplesplit,no,
+Split rule changes apply from today and never rewrite the past,settings,must,yes,Fairmony; Couplesplit,no,
+Partner notified when the split rule or income changes,settings,must,yes,Couplesplit,no,
+Partner can pause a split change to talk it over,settings,could,yes,Couplesplit,no,
+Incomes for the income-based split,settings,must,yes,Couplesplit; Fairmony,no,
+Dark mode,settings,should,no,new,no,not verified on references
+Hindi and other Indian languages,settings,could,yes,Splitwise 7+ languages; Couplesplit 6,no,English first
+Complete data isolation between couples,security,must,no,new (architecture),no,row-level rules on couple_id; storage keyed by couple; tested with a second couple
+Personal expenses private to their owner,privacy,should,yes,Couplesplit; Fairmony,no,off until the couple turns it on (your decision); the partner sees the monthly personal total unless its owner hides it
+"App lock with Face ID, fingerprint or PIN",security,should,yes,Couplesplit Face ID,no,web app: PIN or passkey unlock; Face ID and fingerprint with the store apps
+Signed-in devices and sign out everywhere,security,should,no,new,no,
+"Unlink the couple: settle, export, separate",data,must,no,new,no,
+Delete account and data in the app,data,must,no,new,no,Apple requires it for apps with sign-up
+Export to CSV,data,should,yes,Splitwise; Fairmony,no,downloading all your own data is free (needed to unlink); premium adds filtered exports
+Monthly report as PDF,data,could,no,new,no,
+Import history from a Splitwise CSV,data,should,yes,Couplesplit,no,acquisition lever
+Full backup to JSON,data,could,yes,Splitwise Pro,no,
+One subscription covers both partners,subscription,must,yes,Couplesplit; Fairmony; Splitwise Pro Duo,no,"entitlement on the couple, not the store account"
+Plans screen and subscription management,subscription,must,yes,Splitwise; Couplesplit; Fairmony,no,restore purchases arrives with the store apps
+Entitlements and feature flags by plan,subscription,must,no,new (architecture),no,
+Unlimited expense logging on the free plan,subscription,must,no,new,no,Splitwise free: 4 a day; Fairmony free: 3 a day
+Free trial for the couple,subscription,should,yes,Couplesplit 14 days,no,
+No ads,subscription,should,yes,Couplesplit; Splitwise Pro,no,
+Invite another couple: both get a free month,subscription,could,yes,Couplesplit,no,
+Web checkout with UPI AutoPay and cards,subscription,must,no,new,no,Razorpay Subscriptions; the only billing while the product is a web app
+"Currency per expense, stored with the rate to base currency",multi-currency,should,yes,Splitwise; Couplesplit,no,"schema now, UI later"
+Convert balances to the base currency,multi-currency,could,yes,Splitwise Pro,no,
+Trips with their own budget and currency,trips,could,yes,Couplesplit,no,phase 2
+"Indian number grouping (₹1,23,456)",localisation,must,no,new,no,
+iOS and Android apps,platform,could,yes,Splitwise; Couplesplit,no,"after the web app (your decision): wrap the same app for the stores, with RevenueCat and Sign in with Apple"
+Partners on different phones share one couple,platform,must,yes,Couplesplit,no,
+Responsive web app,platform,must,yes,Splitwise,no,"the first release: mobile-first, same app on a laptop"
+"Installable web app: add to Home Screen, offline app shell",platform,must,no,new,no,"PWA; prompt to install early, because push and safe offline storage on iPhone need it"
+"Screen readers, large text and contrast",accessibility,must,yes,"Couplesplit (VoiceOver, TalkBack)",no,
+Live Activities and other glanceable surfaces,platform,could,yes,Couplesplit,no,"phase 2, needs the store apps"
+Groups of 3+ people and simplify debts,groups,could,yes,Splitwise,skip,skip: outside the couples slice; with two people there is one debt
+Joint wallet and cards that hold money,payments,could,yes,Coupl; Splitwise Pay and Card,skip,skip: needs RBI-regulated partners; this app only records settlements
+Card transaction import,integrations,could,yes,Splitwise Pro (US only),skip,skip: US bank partner; India would need an Account Aggregator partner
+Bank account aggregation,integrations,could,yes,Honeydue,skip,skip: regulated aggregator needed; revisit after launch
+Venmo and PayPal repayment,payments,could,yes,Splitwise (US),skip,skip: US partner deals; replaced by a UPI link
+Paytm repayment integration,payments,could,yes,Splitwise (India),skip,skip: partner deal; a UPI link covers every UPI app
+Receipt itemization across many people,add expense,could,yes,Splitwise Pro,skip,skip: built for groups; two-person receipts split fine without it
+"Guides, calculators and press quotes",content,could,yes,Couplesplit; Splitwise,skip,skip: their content
