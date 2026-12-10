@@ -1,7 +1,11 @@
-import { Planned } from "@/components/app/screen";
-
-export const metadata = { title: "Category" };
+import { Suspense } from "react";
+import { ScreenSkeleton } from "@/components/app/screen";
+import { CategoryDetail } from "./detail";
 
 export default function Page() {
-  return <Planned id="S19" title="Category" milestone="M2 part 2e" what="Six months of one category, with its expenses" back="/insights" />;
+  return (
+    <Suspense fallback={<ScreenSkeleton />}>
+      <CategoryDetail />
+    </Suspense>
+  );
 }

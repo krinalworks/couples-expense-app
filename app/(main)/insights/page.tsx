@@ -81,7 +81,7 @@ export default function Insights() {
           )}
           <Card>
             <CardTitle>Where it went</CardTitle>
-            <CategoryRanking totalMinor={i.totalMinor} rows={i.categories.map((r) => ({ category: cats.data?.find((k) => k.id === r.categoryId) ?? { id: r.categoryId, name: "Other", icon: "circle", colour: "gray" }, minor: r.minor }))} />
+            <CategoryRanking linkTo="/insights/category" totalMinor={i.totalMinor} rows={i.categories.map((r) => ({ category: cats.data?.find((k) => k.id === r.categoryId) ?? { id: r.categoryId, name: "Other", icon: "circle", colour: "gray" }, minor: r.minor }))} />
           </Card>
           <Card>
             <CardTitle>Day by day</CardTitle>
@@ -119,7 +119,7 @@ function YearView({ data, year, cats }: { data?: MonthInsights[] | null; year: s
       </Card>
       <Card>
         <CardTitle>Top categories</CardTitle>
-        <CategoryRanking totalMinor={total} rows={[...byCat].map(([id, minor]) => ({ category: cats.find((k) => k.id === id) ?? { id, name: "Other", icon: "circle", colour: "gray" }, minor }))} />
+        <CategoryRanking linkTo="/insights/category" totalMinor={total} rows={[...byCat].map(([id, minor]) => ({ category: cats.find((k) => k.id === id) ?? { id, name: "Other", icon: "circle", colour: "gray" }, minor }))} />
       </Card>
     </div>
   );

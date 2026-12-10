@@ -10,7 +10,7 @@ const BASE = process.env.BASE ?? "http://localhost:3100";
 const OUT = process.env.SHOTS ?? "replica/clone-screens";
 const screens = [
   ["S08", "/home"], ["S13", "/expenses"], ["S09-add", "/add"], ["S15", "/balance"], ["S16", "/balance/settle"],
-  ["S17", "/insights"], ["S20", "/plan"], ["S26", "/activity"], ["S27", "/settings"], ["S07-code", "/join"],
+  ["S17", "/insights"], ["S20", "/plan"], ["S26", "/activity"], ["S27", "/settings"], ["S28", "/settings/profile"], ["S29", "/settings/couple"], ["S34", "/settings/data"], ["S07-code", "/join"],
 ];
 const browser = await chromium.launch();
 let problems = 0;
@@ -45,6 +45,12 @@ for (const [w, h, scale, tag] of [[390, 844, 2, "phone"], [1440, 900, 1, "deskto
     await p.waitForTimeout(400);
     await p.screenshot({ path: `${OUT}/S12.png`, fullPage: true });
     console.log("phone S12 saved");
+    await p.goto(BASE + "/insights", { waitUntil: "networkidle" });
+    await p.locator("main a[href^='/insights/category/']").filter({ visible: true }).first().click();
+    await p.waitForURL(/\/insights\/category\//);
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: `${OUT}/S19.png`, fullPage: true });
+    console.log("phone S19 saved");
   }
   await ctx.close();
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { categoryIcons, type Category } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
@@ -238,8 +239,15 @@ export function MonthlyBars({ months, initial }: { months: { label: string; long
 
 /* -------------------------------------------------------- Category ranking */
 
-export function CategoryRanking({ rows, totalMinor, limit = 6 }: {
+function Row({ href, children }: { href?: string; children: ReactNode }) {
+  const cls = "flex min-h-11 items-center gap-3 py-2.5";
+  return href ? <Link href={href} className={cls + " -mx-2 rounded-md px-2 hover:bg-surface-2/60"}>{children}</Link> : <div className={cls}>{children}</div>;
+}
+
+export function CategoryRanking({ rows, totalMinor, limit = 6, linkTo }: {
   rows: { category: Category; minor: number }[]; totalMinor: number; limit?: number;
+  /** Each row links to `${linkTo}/${category id}`. */
+  linkTo?: string;
 }) {
   const sorted = [...rows].sort((a, b) => b.minor - a.minor);
   const shown = sorted.slice(0, limit);
@@ -253,7 +261,7 @@ export function CategoryRanking({ rows, totalMinor, limit = 6 }: {
         const pct = totalMinor ? Math.round((minor / totalMinor) * 100) : 0;
         return (
           <li key={category.id}>
-            <a href="#" className="flex items-center gap-3 py-2.5">
+            <Row href={category.id === "_other" || !linkTo ? undefined : `${linkTo}/${category.id}`}>
               <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md" style={{ background: `var(--category-${category.colour}-tint)`, color: `var(--category-${category.colour}-ink)` }}>
                 <Icon className="size-[18px]" />
               </span>
@@ -266,7 +274,7 @@ export function CategoryRanking({ rows, totalMinor, limit = 6 }: {
                   <span className="block h-full rounded-pill bg-chart-1" style={{ width: `${(minor / max) * 100}%` }} />
                 </span>
               </span>
-            </a>
+            </Row>
           </li>
         );
       })}

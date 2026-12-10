@@ -1,0 +1,55 @@
+# Build log
+
+One line per screen: ID, date, status, what is missing, what was harder than
+expected. Data comes from the demo data layer (`lib/data/demo.ts`):
+localStorage, live between tabs. `/replica-backend` swaps in Supabase behind
+the same functions.
+
+Checks run on every built screen (`e2e/screens.mjs`): 390 and 1440 wide, no
+console errors, no axe WCAG A/AA violations, no sideways scrolling.
+`e2e/core-loop.mjs` runs the vertical slice with two tabs as two phones.
+`e2e/keyboard.mjs` logs an expense with the keyboard only.
+
+| ID | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| shell | 2026-12-10 | done | service worker and install prompt (M0) | Next 16 keeps the previous screen mounted but hidden, so tests must look at visible elements only |
+| S01 | 2026-12-10 | partial | Google sign-in, Add to Home Screen hint | — |
+| S02 | 2026-12-10 | done | real email sending (backend) | the screen bounced back to S01 once the code was used; fixed |
+| S03 | 2026-12-10 | partial | photo upload | — |
+| S04 | 2026-12-10 | partial | photo upload | — |
+| S05 | 2026-12-10 | done | — | — |
+| S06 | 2026-12-10 | partial | QR code, separate revoke | — |
+| S07 | 2026-12-10 | done | — | the signed-out path needs the invite remembered across sign-in |
+| S08 | 2026-12-10 | partial | Us/Me switch, quick-add chips, upcoming bills, offline banner | — |
+| S09 | 2026-12-10 | partial | receipt photo, repeat, duplicate warning, offline queue | grid columns stretched to fit the category chip row and pushed the page sideways; fixed on every screen |
+| S10 | 2026-12-10 | done | — | — |
+| S11 | 2026-12-10 | partial | groups, recent row, create category | — |
+| S12 | 2026-12-10 | partial | edit history, comments, receipt | — |
+| S13 | 2026-12-10 | done | swipe actions | — |
+| S14 | 2026-12-10 | partial | custom date range, amount range, sort (filters live in a sheet on S13; /expenses/search is a placeholder) | — |
+| S15 | 2026-12-10 | done | per-period breakdown | — |
+| S16 | 2026-12-10 | partial | pay through a UPI link, settle through a date, choose the date | — |
+| S17 | 2026-12-10 | done | top expenses list | — |
+| S18 | 2026-12-10 | partial | contribution by month, premium gate | — |
+| S19 | 2026-12-10 | done | budget line (needs category budgets) | — |
+| S20 | 2026-12-10 | partial | category limits, alert badges (premium) | — |
+| S21 | 2026-12-10 | partial | category, alert thresholds, copy last month | — |
+| S22–S25 | — | not started | goals and repeating costs (placeholder screens) | — |
+| S26 | 2026-12-10 | done | Restore from a delete row | — |
+| S27 | 2026-12-10 | done | — | — |
+| S28 | 2026-12-10 | partial | photo, UPI ID | — |
+| S29 | 2026-12-10 | partial | settle period, currency, unlink link | — |
+| S30–S33 | — | not started | categories, notifications, security, plans (placeholder screens) | — |
+| S34 | 2026-12-10 | partial | Splitwise import, delete account | — |
+| S35 | — | not started | unlink (placeholder screen) | — |
+| S36–S38 | — | later | store apps and phase 2, per the plan | — |
+
+## Bigger than it looked
+
+- **Real-time across phones** works between tabs in one browser only. Two
+  real phones need Supabase realtime, which is `/replica-backend`.
+- **Offline logging** (feature 34, a must-have) is not started. It needs a
+  queue on the phone, a service worker, and replays that are safe to repeat
+  (the `client_id` is already in place for that).
+- **Data isolation** is enforced and tested in `schema.sql`, not in the demo
+  layer, which keeps everything in one browser.

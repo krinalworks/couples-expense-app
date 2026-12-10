@@ -255,6 +255,24 @@ export const demo = {
     save(db);
   },
 
+  async updateCouple(f: { name?: string | null; personalSpace?: boolean }) {
+    await wait();
+    const db = load();
+    const { coupleId, me } = ctx(db);
+    const c = db.couples.find((x) => x.id === coupleId)!;
+    if (f.name !== undefined) {
+      const n = f.name?.trim() || null;
+      if (n && n.length > 40) throw new DataError(400, "Keep the name under 40 characters.");
+      c.name = n;
+    }
+    if (f.personalSpace !== undefined && f.personalSpace !== c.personalSpace) {
+      c.personalSpace = f.personalSpace;
+      log(db, coupleId, "split_changed", me.id, null, `${me.name} turned ${f.personalSpace ? "on" : "off"} private expenses`,
+        f.personalSpace ? "Each of you can now keep some personal expenses to yourself." : "Expenses already private stay private.");
+    }
+    save(db);
+  },
+
   /* ---- invites ---- */
   async createInvite(): Promise<Invite> {
     await wait();
