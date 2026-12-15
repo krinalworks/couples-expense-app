@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SetupStep } from "@/components/app/setup-step";
 import { PhotoPicker } from "@/components/app/photo-picker";
+import { ClosedNotice } from "@/components/app/unlink";
 import { SwatchPicker } from "@/components/ui/people";
 import { Button, ChipChoice, TextField } from "@/components/ui/primitives";
 import type { Gender } from "@/lib/data";
@@ -38,6 +39,7 @@ export default function Profile() {
     <SetupStep step={1} title="About you" intro="This is how you'll show up to your partner." back="/welcome"
       footer={<Button size="lg" block onClick={next}>Next</Button>}>
       <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); next(); }}>
+        <ClosedNotice />
         <PhotoPicker person={{ name: name || "?", colour, photo }}
           onPick={async (b) => setPhoto(await blobToDataUrl(b))} onRemove={() => setPhoto(undefined)} />
         <TextField label="Your name" value={name} maxLength={40} autoComplete="given-name" onChange={(e) => setName(e.target.value)} onBlur={() => setTouched(true)} error={error} />

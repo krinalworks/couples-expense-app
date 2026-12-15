@@ -74,7 +74,7 @@ function Settings({ initial, partner }: { initial: NotificationPrefs; partner: s
               checked={p.partnerActivity} onCheckedChange={flip("partnerActivity")} />
             <Switch label="A budget is getting close" description="At 80% and when it's used up"
               checked={p.budgetAlerts} onCheckedChange={flip("budgetAlerts")} />
-            <Switch label="A repeating cost is due" description="The reminder you set on each one"
+            <Switch label="Reminders" description="A repeating cost coming due, and settling up at the end of a period"
               checked={p.billReminders} onCheckedChange={flip("billReminders")} />
             <Switch label="Weekly recap" description="Monday morning: last week against your usual week"
               checked={p.weeklySummary} onCheckedChange={flip("weeklySummary")} />

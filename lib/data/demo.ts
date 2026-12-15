@@ -8,20 +8,21 @@ import { addDays, addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { PartnerColour } from "@/lib/partners";
 import { checkQuiet } from "@/lib/notify";
+import { checkPeriod } from "@/lib/period";
 import { blobToDataUrl } from "@/lib/photo";
 import { checkRecurring, firstIndexFrom, recurrenceDate } from "@/lib/recurrence";
 import { bpsFromIncomes, computeShares } from "./split";
 import {
-  DataError, type Activity, type ActivityType, type Balance, type Budget, type Category, type Couple, type Expense,
+  DataError, type Activity, type ClosedCouple, type ActivityType, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Gender, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
+  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SettlePeriod, type SplitMode, type SplitRule,
 } from "./types";
 
 /* ------------------------------------------------------------------ storage */
 
 interface Db {
   users: { id: Id; email: string }[];
-  couples: { id: Id; name: string | null; createdAt: string; personalSpace: boolean; unlinkedAt: string | null }[];
+  couples: { id: Id; name: string | null; createdAt: string; personalSpace: boolean; unlinkedAt: string | null; settlePeriod?: SettlePeriod; periodAnchor?: string | null }[];
   members: Member[];
   splitRules: (SplitRule & { coupleId: Id })[];
   categories: (Category & { coupleId: Id })[];
@@ -182,7 +183,7 @@ const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b)
 
 function coupleView(db: Db, coupleId: Id): Couple {
   const c = db.couples.find((x) => x.id === coupleId)!;
-  return { id: c.id, name: c.name, currency: "INR", createdAt: c.createdAt, personalSpace: c.personalSpace, members: slots(db, coupleId), splitRule: ruleOn(db, coupleId, today()) };
+  return { id: c.id, name: c.name, currency: "INR", createdAt: c.createdAt, personalSpace: c.personalSpace, settlePeriod: c.settlePeriod ?? "monthly", periodAnchor: c.periodAnchor ?? null, members: slots(db, coupleId), splitRule: ruleOn(db, coupleId, today()) };
 }
 
 /* --------------------------------------------------------------------- API */
@@ -310,11 +311,16 @@ export const demo = {
     save(db);
   },
 
-  async updateCouple(f: { name?: string | null; personalSpace?: boolean }) {
+  async updateCouple(f: { name?: string | null; personalSpace?: boolean; settlePeriod?: SettlePeriod; periodAnchor?: string | null }) {
     await wait();
     const db = load();
     const { coupleId, me } = ctx(db);
     const c = db.couples.find((x) => x.id === coupleId)!;
+    if (f.settlePeriod !== undefined) {
+      checkPeriod(f.settlePeriod, f.periodAnchor);
+      c.settlePeriod = f.settlePeriod;
+      c.periodAnchor = f.settlePeriod === "biweekly" ? f.periodAnchor ?? null : null;
+    }
     if (f.name !== undefined) {
       const n = f.name?.trim() || null;
       if (n && n.length > 40) throw new DataError(400, "Keep the name under 40 characters.");
@@ -723,6 +729,30 @@ export const demo = {
     const db = load();
     const { s } = ctx(db);
     db.reads[s.userId] = now();
+    save(db);
+  },
+
+  async closedCouple(): Promise<ClosedCouple | null> {
+    const db = load();
+    const s = session();
+    if (!s) return null;
+    const recent = db.members
+      .filter((m) => m.userId === s.userId)
+      .map((m) => ({ m, c: db.couples.find((c) => c.id === m.coupleId)! }))
+      .filter(({ c }) => c?.unlinkedAt && Date.now() - new Date(c.unlinkedAt).getTime() < 30 * 86_400_000)
+      .sort((a, b) => b.c.unlinkedAt!.localeCompare(a.c.unlinkedAt!))[0];
+    if (!recent) return null;
+    const partner = db.members.find((x) => x.coupleId === recent.c.id && x.id !== recent.m.id);
+    const at = recent.c.unlinkedAt!;
+    return { partnerName: partner?.name ?? "your partner", unlinkedAt: at, eraseAfter: new Date(new Date(at).getTime() + 30 * 86_400_000).toISOString(),
+      unlinkedByMe: db.activity.some((a) => a.coupleId === recent.c.id && a.actorMember === recent.m.id && a.summary.includes("unlinked")) };
+  },
+  async unlinkCouple() {
+    await wait();
+    const db = load();
+    const { coupleId, me } = ctx(db);
+    log(db, coupleId, "partner_joined", me.id, null, `${me.name} unlinked your shared space`, "Download your copy from Settings within 30 days.");
+    db.couples.find((x) => x.id === coupleId)!.unlinkedAt = now();
     save(db);
   },
 

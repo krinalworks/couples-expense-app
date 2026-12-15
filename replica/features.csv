@@ -49,7 +49,7 @@ Gentle reminder to the partner (please add the cab),notifications,could,yes,Coup
 Weekly summary notification,notifications,could,yes,Couplesplit weekly review,yes, | Build: Monday recap job already in the backend; push text and its switch added (S31-H4)
 Daily log grouped by day with day totals,expenses,must,yes,Couplesplit; Splitwise,yes,Build: S13
 "Search expenses by text, notes and amount",expenses,must,yes,Splitwise Pro; Couplesplit,yes,"free here; Splitwise gates it | Build: Text, notes, category name and exact amount"
-"Filter by date range, category, payer and Us/Me",expenses,must,yes,Fairmony; Couplesplit,partial,"Build: Category, payer, shared/personal, this month or last 30 days; no custom date range yet"
+"Filter by date range, category, payer and Us/Me",expenses,must,yes,Fairmony; Couplesplit,yes,"Build: S14: category, payer, shared/personal, this month, last 30 days or any dates you pick"
 Edit an expense,expenses,must,yes,Splitwise; Couplesplit; Fairmony,yes,
 Delete with undo,expenses,must,yes,Splitwise,yes,Build: Undo in the toast
 Restore a deleted expense,expenses,should,yes,Splitwise,yes,"Build: Show deleted, then Restore"
@@ -58,7 +58,7 @@ Live balance: who owes whom,balance,must,yes,Splitwise; Couplesplit; Fairmony,ye
 Balance breakdown: how we got here,balance,should,yes,Couplesplit,yes,Build: S15
 Settle everything or only through last period,balance,should,yes,Couplesplit,partial,Build: Everything or any part; settle-through-period not yet
 "Settlement periods: monthly, twice a month, every two weeks",balance,could,yes,Couplesplit,no,
-"Record a settlement: amount, method, date",balance,must,yes,Splitwise; Couplesplit,partial,"Build: Amount, method, note; date is always today"
+"Record a settlement: amount, method, date",balance,must,yes,Splitwise; Couplesplit,yes,"Build: S16: amount, method, note and the day it was paid (today or earlier)"
 "Pay through a UPI payment link, then confirm",balance,should,no,new,no,opens any UPI app; the app never moves money; needs the partner's UPI ID
 Share a settle summary to WhatsApp,balance,could,yes,Couplesplit,no,
 Settlement history,balance,must,yes,Fairmony; Splitwise,yes,Build: With remove
@@ -92,7 +92,7 @@ Built-in categories for Indian households,categories,must,yes,Splitwise; Couples
 "Custom categories: name, icon, colour",categories,should,yes,Fairmony Premium,no,
 Subcategories,categories,could,yes,Splitwise,no,
 "Edit profile: name, photo, colour",settings,must,yes,Splitwise,yes,"Build: Name, colour, gender; photo needs storage | Build: photo added (S28)"
-"Couple settings: names, default split, period, currency",settings,must,yes,Couplesplit,partial,"Build: Name, split, private expenses; settle period and currency not yet"
+"Couple settings: names, default split, period, currency",settings,must,yes,Couplesplit,yes,"Build: S29: name, split, settle-up period with a 7 pm reminder on its last day, currency shown (INR only for now), private expenses"
 Split rule changes apply from today and never rewrite the past,settings,must,yes,Fairmony; Couplesplit,yes,Build: Split rules carry an effective date
 Partner notified when the split rule or income changes,settings,must,yes,Couplesplit,yes,Build: Written to Activity
 Partner can pause a split change to talk it over,settings,could,yes,Couplesplit,no,
@@ -103,7 +103,7 @@ Complete data isolation between couples,security,must,no,new (architecture),yes,
 Personal expenses private to their owner,privacy,should,yes,Couplesplit; Fairmony,partial,off until the couple turns it on (your decision); the partner sees the monthly personal total unless its owner hides it | Build: Private flag and filtering done; switch shown when personal space is on
 "App lock with Face ID, fingerprint or PIN",security,should,yes,Couplesplit Face ID,no,web app: PIN or passkey unlock; Face ID and fingerprint with the store apps
 Signed-in devices and sign out everywhere,security,should,no,new,partial,Backend: sign out on all devices works; no device list
-"Unlink the couple: settle, export, separate",data,must,no,new,no,
+"Unlink the couple: settle, export, separate",data,must,no,new,yes,"Build: S35: balance warning with Settle up first, copy before and for 30 days after, type-to-confirm, Premium cancelled, partner sees a note on next open"
 Delete account and data in the app,data,must,no,new,yes,"Apple requires it for apps with sign-up | Backend: /api/account/delete: cancels billing, closes the couple, deletes the login; tested"
 Export to CSV,data,should,yes,Splitwise; Fairmony,yes,"downloading all your own data is free (needed to unlink); premium adds filtered exports | Build: S34, with formula-safe cells"
 Monthly report as PDF,data,could,no,new,no,

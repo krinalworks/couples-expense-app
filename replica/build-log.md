@@ -26,9 +26,9 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S11 | 2026-12-10 | partial | groups, recent row, create category | — |
 | S12 | 2026-12-10 | partial | edit history, comments, receipt | — |
 | S13 | 2026-12-10 | done | swipe actions | — |
-| S14 | 2026-12-10 | partial | custom date range, amount range, sort (filters live in a sheet on S13; /expenses/search is a placeholder) | — |
+| S14 | 2026-12-15 | partial | amount range, sort (custom date range added; filters live in a sheet on S13; /expenses/search is a placeholder) | date inputs pushed the sheet wider than a phone; fixed with min-width 0 |
 | S15 | 2026-12-10 | done | per-period breakdown | — |
-| S16 | 2026-12-10 | partial | pay through a UPI link, settle through a date, choose the date | — |
+| S16 | 2026-12-15 | partial | pay through a UPI link, settle through a date (the payment date is in) | — |
 | S17 | 2026-12-10 | done | top expenses list | — |
 | S18 | 2026-12-10 | partial | contribution by month, premium gate | — |
 | S19 | 2026-12-10 | done | budget line (needs category budgets) | — |
@@ -40,13 +40,13 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S26 | 2026-12-10 | done | Restore from a delete row | — |
 | S27 | 2026-12-10 | done | — | — |
 | S28 | 2026-12-15 | partial | UPI ID | photos are private, so screens use short-lived links, reused until near expiry so the picture doesn't flicker on every refresh |
-| S29 | 2026-12-10 | partial | settle period, currency, unlink link | — |
+| S29 | 2026-12-15 | done | — (more currencies come with multi-currency) | the period needed a reminder job to mean anything; new migration |
 | S30 | — | not started | categories (placeholder screen) | — |
 | S31 | 2026-12-15 | done | real phones not tried yet (needs a deployed HTTPS site); recap timing is fixed at Monday 9 am India time | a switch flipped back on screen after saving (fixed before commit); web-push only sends over HTTPS, so tests run a stand-in push service with a throwaway certificate |
 | S32 | — | not started | security (placeholder screen) | — |
 | S33 | 2026-12-10 | yes | plan, trial, renewal, upgrade through Razorpay, one-tap cancel (built in /replica-backend) | — |
 | S34 | 2026-12-10 | partial | Splitwise import (full JSON copy and account deletion added in /replica-backend) | — |
-| S35 | — | not started | unlink (placeholder screen) | — |
+| S35 | 2026-12-15 | done | — | bigger than it looked: after unlinking, nobody could read the data, so the promised 30-day copy was impossible; also had to cancel Premium |
 | S36–S38 | — | later | store apps and phase 2, per the plan | — |
 
 ## Bigger than it looked
@@ -93,3 +93,14 @@ time; the old file is deleted. Another couple can't read, link or write them
 (S28-N2). Not done: the invited partner can't add a photo while joining (they add
 it in Profile afterwards), and there's no cropping tool, only a centre square.
 
+
+### Partials and unlink (2h)
+
+- **S14 date range.** "Pick dates" in the When filter, with From and To. A range picked backwards is read the right way round. The chip shows "8 Dec – 15 Dec".
+- **S16 settlement date.** A When field, today by default; a future day is refused.
+- **S29 settle period and currency.** Once a month, twice a month (15th and last day), or every two weeks counted from a payday. New migration `20261216000000_settle_reminders.sql`: an hourly job sends a `settle_reminder` at 7 pm the couple's time on the last day of the period if one partner owes the other, once per period, by push, under the Reminders switch in notification settings. Currency is shown as rupees; other currencies are later.
+- **S35 unlink. Bigger than it looked.**
+  - Row level security only sees active couples, so after unlinking neither partner could download anything, which made the "30 days to take a copy" promise (also made on account deletion) untrue. Added `my_closed_couple()` and `closed_couple_export()` (read-only, same privacy rule: a partner's private expenses stay out) and `/api/export?closed=1`.
+  - Unlinking never touched billing, so a closed space would have kept renewing. Unlinking now goes through `POST /api/couple/unlink`, which cancels any Razorpay subscription first and refuses if payments aren't set up to cancel it.
+  - The partner gets no push (the space is closed by then). Instead, both see a note at the start of setup saying who closed it, when, and until when they can download a copy.
+- Tests: `e2e/specs/s14-s16-s29-s35.spec.ts`, 7 cases. Screenshots: S13-range, S14-dates, S16, S29, S35, S35-confirm, S03-closed-note, with -wide versions.

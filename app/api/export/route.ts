@@ -4,8 +4,9 @@
 // Free on every plan: your data is always yours to take.
 
 import { z } from "zod";
-import { problem } from "@/lib/server/http";
+import { problem, sameOrigin } from "@/lib/server/http";
 import { memberOrProblem } from "@/lib/server/couple";
+import { currentUser } from "@/lib/supabase/server";
 
 const Query = z.object({ format: z.enum(["csv", "json"]).default("csv") });
 
@@ -26,11 +27,23 @@ async function all<T>(q: (from: number, to: number) => PromiseLike<{ data: T[] |
   }
 }
 
+type Rows = Record<string, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Dump = { couple: Record<string, unknown>; members: Rows; categories: Rows; expenses: Rows; expense_shares: Rows; settlements: Rows; budgets: Rows };
+
 export async function GET(req: Request) {
-  const who = await memberOrProblem(req);
-  if (who instanceof Response) return who;
   const q = Query.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return problem(400, "format must be csv or json");
+  if (new URL(req.url).searchParams.get("closed") === "1") {
+    // S35: the copy of a shared space that was unlinked in the last 30 days.
+    if (!sameOrigin(req)) return problem(403, "Not allowed.");
+    const me = await currentUser();
+    if (!me) return problem(401, "Please sign in again.");
+    const { data, error } = await me.sb.rpc("closed_couple_export");
+    if (error) return problem(error.code === "PT404" ? 404 : 500, error.code === "PT404" ? "There's no closed shared space to download." : "Couldn't read your data. Try again.");
+    return respond(data as Dump, q.data.format);
+  }
+  const who = await memberOrProblem(req);
+  if (who instanceof Response) return who;
   const { sb, coupleId } = who;
 
   const [couple, members, categories, expenses, shares, settlements, budgets] = await Promise.all([
@@ -44,6 +57,11 @@ export async function GET(req: Request) {
     sb.from("budgets").select("category_id, amount_minor, starts_month, ends_month").eq("couple_id", coupleId),
   ]);
   if (couple.error || members.error || categories.error || budgets.error) return problem(500, "Couldn't read your data. Try again.");
+  return respond({ couple: couple.data, members: members.data!, categories: categories.data!, expenses, expense_shares: shares, settlements, budgets: budgets.data! }, q.data.format);
+}
+
+function respond(d: Dump, format: "csv" | "json") {
+  const { members, categories, expenses, expense_shares: shares, settlements } = d;
 
   const stamp = new Date().toISOString().slice(0, 10);
   const headers = (type: string, ext: string) => ({
@@ -51,19 +69,19 @@ export async function GET(req: Request) {
     "content-disposition": `attachment; filename="expenses-${stamp}.${ext}"`,
   });
 
-  if (q.data.format === "json") {
-    const body = { exported_at: new Date().toISOString(), couple: couple.data, members: members.data, categories: categories.data, expenses, expense_shares: shares, settlements, budgets: budgets.data };
+  if (format === "json") {
+    const body = { exported_at: new Date().toISOString(), ...d };
     return new Response(JSON.stringify(body, null, 2), { headers: headers("application/json", "json") });
   }
 
-  const name = new Map(members.data!.map((m) => [m.id, m.display_name]));
-  const cat = new Map(categories.data!.map((c) => [c.id, c.name]));
+  const name = new Map(members.map((m) => [m.id, m.display_name]));
+  const cat = new Map(categories.map((c) => [c.id, c.name]));
   const owed = new Map<string, Map<string, number>>();
   for (const s of shares) {
     if (!owed.has(s.expense_id)) owed.set(s.expense_id, new Map());
     owed.get(s.expense_id)!.set(s.member_id, Number(s.owed_minor));
   }
-  const [m1, m2] = members.data!;
+  const [m1, m2] = members;
   const rows = [["Date", "Name", "Category", "Amount", "Currency", "Paid by", "Shared or personal", `${m1.display_name}'s share`, `${m2.display_name}'s share`, "Note"]];
   for (const e of expenses) {
     const o = owed.get(e.id);

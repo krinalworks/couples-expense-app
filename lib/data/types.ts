@@ -32,12 +32,24 @@ export interface SplitRule {
   slot2IncomeMinor?: Minor;
 }
 
+export type SettlePeriod = "monthly" | "semi_monthly" | "biweekly";
+
+/** A shared space that was unlinked in the last 30 days (S35). */
+export interface ClosedCouple {
+  partnerName: string;
+  unlinkedAt: string;
+  eraseAfter: string;
+  unlinkedByMe: boolean;
+}
+
 export interface Couple {
   id: Id;
   name: string | null;
   currency: "INR";
   createdAt: string;
   personalSpace: boolean;
+  settlePeriod: SettlePeriod;
+  periodAnchor: string | null; // a payday, for "every two weeks"
   members: [Member, Member];
   splitRule: SplitRule; // the one in force today
 }
@@ -150,7 +162,7 @@ export interface Settlement {
 export type ActivityType =
   | "expense_added" | "expense_edited" | "expense_deleted" | "expense_restored"
   | "settlement_added" | "settlement_deleted" | "partner_joined" | "split_changed" | "budget_set"
-  | "bill_due" | "bill_reminder";
+  | "bill_due" | "bill_reminder" | "settle_reminder";
 
 export interface Activity {
   id: Id;

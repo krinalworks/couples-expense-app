@@ -9,14 +9,15 @@ import type { RealtimeChannel, Session as SbSession } from "@supabase/supabase-j
 import { addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import type { PartnerColour } from "@/lib/partners";
 import { checkQuiet } from "@/lib/notify";
+import { checkPeriod } from "@/lib/period";
 import { checkRecurring } from "@/lib/recurrence";
 import { browserClient } from "@/lib/supabase/client";
 import { ACTIVITY_TYPE as TYPE, describeActivity } from "./activity-text";
 import type { NewPerson, NewSplit } from "./demo";
 import {
-  DataError, OfflineError, type Activity, type Balance, type Budget, type Category, type Couple, type Expense,
+  DataError, OfflineError, type Activity, type ClosedCouple, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitRule,
+  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SettlePeriod, type SplitRule,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -312,7 +313,8 @@ export const supabaseApi = {
     if (!c) return null;
     const couple: Couple = {
       id: c.coupleId, name: c.couple.name, currency: "INR", createdAt: c.couple.created_at,
-      personalSpace: c.couple.personal_space_enabled, members: c.members, splitRule: ruleOn(c.rules, today()),
+      personalSpace: c.couple.personal_space_enabled,
+      settlePeriod: c.couple.settle_period ?? "monthly", periodAnchor: c.couple.period_anchor ?? null, members: c.members, splitRule: ruleOn(c.rules, today()),
     };
     return { couple, me: c.me, partner: c.partner };
   },
@@ -371,14 +373,39 @@ export const supabaseApi = {
     changed();
   },
 
-  async updateCouple(f: { name?: string | null; personalSpace?: boolean }) {
+  async updateCouple(f: { name?: string | null; personalSpace?: boolean; settlePeriod?: SettlePeriod; periodAnchor?: string | null }) {
     const { coupleId } = await ctx();
+    if (f.settlePeriod !== undefined) {
+      checkPeriod(f.settlePeriod, f.periodAnchor);
+      await rpc("update_couple", { p: { couple_id: coupleId, settle_period: f.settlePeriod, period_anchor: f.settlePeriod === "biweekly" ? f.periodAnchor : null } });
+    }
     if (f.name !== undefined) {
       const n = f.name?.trim() || null;
       if (n && n.length > 40) throw new DataError(400, "Keep the name under 40 characters.");
       await rpc("update_couple", { p: { couple_id: coupleId, name: n } });
     }
     if (f.personalSpace !== undefined) await rpc("set_personal_space", { p_couple: coupleId, p_enabled: f.personalSpace });
+    changed();
+  },
+
+  // S35: closes the shared space for both. The data stays readable to neither
+  // and is purged after 30 days; each partner can download a copy first.
+  async closedCouple(): Promise<ClosedCouple | null> {
+    const { data, error } = await sb().rpc("my_closed_couple");
+    if (error) throw fail(error);
+    if (!data) return null;
+    return { partnerName: data.partner_name, unlinkedAt: data.unlinked_at, eraseAfter: data.erase_after, unlinkedByMe: !!data.unlinked_by_me };
+  },
+  async unlinkCouple() {
+    await ctx();
+    let r: Response;
+    try {
+      r = await fetch("/api/couple/unlink", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    } catch {
+      throw new OfflineError();
+    }
+    if (!r.ok) throw new DataError(r.status === 409 ? 409 : r.status === 403 ? 403 : 400, ((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Couldn't unlink. Try again.");
+    await loadCtx(true);
     changed();
   },
 

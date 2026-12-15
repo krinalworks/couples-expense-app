@@ -14,7 +14,7 @@ import { adminClient } from "@/lib/supabase/server";
 const Input = z.object({ activity_id: z.number().int().positive() });
 
 const PREF: Record<string, "partner_activity" | "budget_alerts" | "bill_reminders" | "weekly_summary"> = {
-  budget_alert: "budget_alerts", bill_due: "bill_reminders", bill_reminder: "bill_reminders", weekly_summary: "weekly_summary",
+  budget_alert: "budget_alerts", bill_due: "bill_reminders", bill_reminder: "bill_reminders", weekly_summary: "weekly_summary", settle_reminder: "bill_reminders",
 };
 
 function inQuietHours(start: string | null, end: string | null, tz: string) {

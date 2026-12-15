@@ -11,7 +11,7 @@ export const ACTIVITY_TYPE: Record<string, ActivityType> = {
   expense_added: "expense_added", expense_updated: "expense_edited", expense_deleted: "expense_deleted",
   expense_restored: "expense_restored", settlement_added: "settlement_added", settlement_deleted: "settlement_deleted",
   partner_joined: "partner_joined", rule_changed: "split_changed", settings_changed: "split_changed",
-  budget_alert: "budget_set", partner_left: "partner_joined", bill_due: "bill_due", bill_reminder: "bill_reminder",
+  budget_alert: "budget_set", partner_left: "partner_joined", bill_due: "bill_due", bill_reminder: "bill_reminder", settle_reminder: "settle_reminder",
 };
 
 function shortDate(iso: string): string {
@@ -70,6 +70,10 @@ export function describeActivity(a: Row, members: Member[], cats: Map<Id, string
       return { summary: `${d.title || "A repeating cost"} is due today, ${money(d.amount_minor)}`, detail: "Add it when it's paid. It wasn't added automatically." };
     case "bill_reminder":
       return { summary: `${d.title || "A repeating cost"} is due on ${shortDate(d.due_on)}`, detail: `${money(d.amount_minor)}. Coming up soon.` };
+    case "settle_reminder": {
+      const pays = d.from_member_id ? name(d.from_member_id) : "One of you";
+      return { summary: `Time to settle up: ${pays} owes ${name(d.to_member_id)} ${money(d.amount_minor)}`, detail: "This settle period ends today. Open Balance to record it." };
+    }
     case "weekly_summary": {
       const week = Number(d.week_total_minor ?? 0), usual = Number(d.usual_week_minor ?? 0);
       const vs = !usual ? "" : week > usual ? `, ${money(week - usual)} more than usual` : week < usual ? `, ${money(usual - week)} less than usual` : ", about usual";
