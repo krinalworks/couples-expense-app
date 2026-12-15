@@ -70,6 +70,11 @@ export function describeActivity(a: Row, members: Member[], cats: Map<Id, string
       return { summary: `${d.title || "A repeating cost"} is due today, ${money(d.amount_minor)}`, detail: "Add it when it's paid. It wasn't added automatically." };
     case "bill_reminder":
       return { summary: `${d.title || "A repeating cost"} is due on ${shortDate(d.due_on)}`, detail: `${money(d.amount_minor)}. Coming up soon.` };
+    case "weekly_summary": {
+      const week = Number(d.week_total_minor ?? 0), usual = Number(d.usual_week_minor ?? 0);
+      const vs = !usual ? "" : week > usual ? `, ${money(week - usual)} more than usual` : week < usual ? `, ${money(usual - week)} less than usual` : ", about usual";
+      return { summary: `Last week you two spent ${money(week)}${vs}`, detail: "Open Insights for where it went." };
+    }
     case "partner_joined":
       return { summary: `${d.display_name ?? who} joined`, detail: "You're both in. Everything you add now shows up for both of you." };
     case "partner_left":

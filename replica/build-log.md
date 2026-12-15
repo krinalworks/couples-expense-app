@@ -41,7 +41,9 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S27 | 2026-12-10 | done | — | — |
 | S28 | 2026-12-10 | partial | photo, UPI ID | — |
 | S29 | 2026-12-10 | partial | settle period, currency, unlink link | — |
-| S30–S32 | — | not started | categories, notifications, security (placeholder screens) | — |
+| S30 | — | not started | categories (placeholder screen) | — |
+| S31 | 2026-12-15 | done | real phones not tried yet (needs a deployed HTTPS site); recap timing is fixed at Monday 9 am India time | a switch flipped back on screen after saving (fixed before commit); web-push only sends over HTTPS, so tests run a stand-in push service with a throwaway certificate |
+| S32 | — | not started | security (placeholder screen) | — |
 | S33 | 2026-12-10 | yes | plan, trial, renewal, upgrade through Razorpay, one-tap cancel (built in /replica-backend) | — |
 | S34 | 2026-12-10 | partial | Splitwise import (full JSON copy and account deletion added in /replica-backend) | — |
 | S35 | — | not started | unlink (placeholder screen) | — |
@@ -72,3 +74,14 @@ accounts or phones.
 | Installable app (2j) | 2026-12-15 | done | real icons and name (/replica-brand) | Chromium's test offline switch blocks page loads before the service worker answers, so the offline tests run their own app server and stop it |
 | Repeating costs (2f) | 2026-12-15 | done | calendar, mark as paid, a custom split per cost, reminders as push (comes with push) | the database job already existed; turning on Repeat for today's expense would have added it twice, so the save can now skip the first date (new migration) |
 | Offline logging (2a) | 2026-12-15 | done | edit, delete and settle offline (they say they need a connection); expense detail and edit screens open offline only if opened online before | **Bigger than it looked**: screens also need their last data offline, so every read is now kept on the phone; and the database client retries for a long time, so the app trusts the phone's offline signal and uses the copy at once |
+
+### Phone notifications (2g)
+
+The server side was already done in `/replica-backend`. This adds the phone side:
+the turn-on switch, the browser subscription, a one-time card on Home (shown only
+after the install card is gone, so Home never stacks two), and S31. On iPhone the
+screen explains the Home Screen step instead of showing a switch that can't work.
+Tests replace the browser's push service with a small HTTPS server, so the real
+encryption and sending code runs end to end. Still to try by hand: a real Android
+phone and an installed iPhone, once the app is deployed.
+

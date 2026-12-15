@@ -8,6 +8,7 @@
 import type { RealtimeChannel, Session as SbSession } from "@supabase/supabase-js";
 import { addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import type { PartnerColour } from "@/lib/partners";
+import { checkQuiet } from "@/lib/notify";
 import { checkRecurring } from "@/lib/recurrence";
 import { browserClient } from "@/lib/supabase/client";
 import { ACTIVITY_TYPE as TYPE, describeActivity } from "./activity-text";
@@ -15,7 +16,7 @@ import type { NewPerson, NewSplit } from "./demo";
 import {
   DataError, OfflineError, type Activity, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type PlanInfo, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitRule,
+  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitRule,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -640,6 +641,44 @@ export const supabaseApi = {
   async deleteRecurring(id: Id) {
     await rpc("delete_recurring_rule", { p_id: id });
     emit();
+  },
+
+  /* ---- notifications ---- */
+  async notificationPrefs(): Promise<NotificationPrefs> {
+    const { data: u } = await sb().auth.getUser();
+    if (!u.user) throw new DataError(401, "Sign in again.");
+    const { data, error } = await sb().from("notification_prefs").select("*").eq("user_id", u.user.id).maybeSingle();
+    if (error) fail(error);
+    return {
+      partnerActivity: data?.partner_activity ?? true, budgetAlerts: data?.budget_alerts ?? true,
+      billReminders: data?.bill_reminders ?? true, weeklySummary: data?.weekly_summary ?? true,
+      quietStart: data?.quiet_start?.slice(0, 5) ?? null, quietEnd: data?.quiet_end?.slice(0, 5) ?? null,
+    };
+  },
+  async setNotificationPrefs(p: NotificationPrefs) {
+    checkQuiet(p);
+    const { data: u } = await sb().auth.getUser();
+    if (!u.user) throw new DataError(401, "Sign in again.");
+    const { error } = await sb().from("notification_prefs").upsert({
+      user_id: u.user.id, partner_activity: p.partnerActivity, budget_alerts: p.budgetAlerts, bill_reminders: p.billReminders,
+      weekly_summary: p.weeklySummary, quiet_start: p.quietStart, quiet_end: p.quietEnd,
+    });
+    if (error) fail(error);
+    emit();
+  },
+  /** Remembers this phone's push address. A phone passed to someone else is moved to them. */
+  async savePushSubscription(sub: PushKeys) {
+    const { data: u } = await sb().auth.getUser();
+    if (!u.user) throw new DataError(401, "Sign in again.");
+    await sb().from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+    const { error } = await sb().from("push_subscriptions").insert({
+      user_id: u.user.id, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth_key: sub.keys.auth,
+      user_agent: navigator.userAgent.slice(0, 300),
+    });
+    if (error && error.code !== "23505") fail(error);
+  },
+  async removePushSubscription(endpoint: string) {
+    await sb().from("push_subscriptions").delete().eq("endpoint", endpoint);
   },
 
   /* ---- plan ---- */

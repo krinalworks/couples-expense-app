@@ -241,6 +241,21 @@ export interface PlanInfo {
   subscription: { status: string; planCode: string; currentPeriodEnd: string | null } | null;
 }
 
+export interface NotificationPrefs {
+  partnerActivity: boolean;
+  budgetAlerts: boolean;
+  billReminders: boolean;
+  weeklySummary: boolean;
+  quietStart: string | null; // "22:00"
+  quietEnd: string | null;
+}
+
+/** A browser push subscription, as PushSubscription.toJSON() gives it. */
+export interface PushKeys {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
 export interface Session {
   userId: Id;
   email: string;

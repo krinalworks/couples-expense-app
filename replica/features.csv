@@ -40,13 +40,13 @@ EMI / installment purchases tracked month by month,add expense,could,yes,Couples
 Real-time sync on both phones,sync,must,yes,Couplesplit; Fairmony,yes,partner sees it in under 2 seconds | Backend: Supabase Realtime private channels; partner sees it in about 0.2 s across two browsers
 "Totals and balance computed on the server, identical on both phones",sync,must,no,new,yes,Splitwise computes totals on device and they can differ | Build: One calculation shared by both views in the demo layer; server-side in schema.sql | Backend: balance view and insights_month in the database
 Simultaneous edits handled with a visible rule,sync,must,no,new,partial,version check or last write wins with history | Build: Version check rejects a stale edit with a clear message; no merge view yet
-"Push when the partner adds, edits or deletes a shared expense",notifications,must,yes,Couplesplit; Splitwise,partial,Web Push; on iPhone only once the app is added to the Home Screen (iOS 16.4+) | Backend: server side done and tested (/api/hooks/activity skips the actor and respects privacy); needs the installable app's service worker and a turn-on prompt
-"Notification settings per type, with quiet hours",notifications,should,yes,Splitwise notification settings,partial,quiet hours new | Backend: enforced by the push route; settings screen not built
+"Push when the partner adds, edits or deletes a shared expense",notifications,must,yes,Couplesplit; Splitwise,yes,"Web Push; on iPhone only once the app is added to the Home Screen (iOS 16.4+) | Backend: server side done and tested (/api/hooks/activity skips the actor and respects privacy); needs the installable app's service worker and a turn-on prompt | Build: S31 turn-on switch and a one-time card on Home; Web Push end to end in tests (S31-H1, H3); iPhone shows how to install first"
+"Notification settings per type, with quiet hours",notifications,should,yes,Splitwise notification settings,yes,"quiet hours new | Backend: enforced by the push route; settings screen not built | Build: S31 four switches + quiet hours (wraps midnight, couple time zone), saved per person"
 Activity feed of changes,activity,must,yes,Splitwise,yes,Build: S26 with unread markers
 Edit history on each expense,expense detail,should,yes,Splitwise system comments,no,
 Comments on an expense,expense detail,could,yes,Splitwise; Honeydue,no,
 Gentle reminder to the partner (please add the cab),notifications,could,yes,Couplesplit (store screenshot 1),no,
-Weekly summary notification,notifications,could,yes,Couplesplit weekly review,no,
+Weekly summary notification,notifications,could,yes,Couplesplit weekly review,yes, | Build: Monday recap job already in the backend; push text and its switch added (S31-H4)
 Daily log grouped by day with day totals,expenses,must,yes,Couplesplit; Splitwise,yes,Build: S13
 "Search expenses by text, notes and amount",expenses,must,yes,Splitwise Pro; Couplesplit,yes,"free here; Splitwise gates it | Build: Text, notes, category name and exact amount"
 "Filter by date range, category, payer and Us/Me",expenses,must,yes,Fairmony; Couplesplit,partial,"Build: Category, payer, shared/personal, this month or last 30 days; no custom date range yet"
@@ -78,14 +78,14 @@ Fixed / variable / extra tags on categories,insights,could,yes,Couplesplit,no,
 "Monthly recap story, shareable",insights,could,yes,Couplesplit Monthly Wrapped,no,phase 2
 Monthly shared budget,budgets,must,yes,Couplesplit,yes,"Build: S20, with a daily allowance"
 Category budget limits,budgets,should,yes,Couplesplit,no,
-"Budget alerts to both partners at 80, 90 and 100%",budgets,should,yes,Couplesplit,partial,Test: 80/90/100% alerts reach both partners' Activity (F10-H1); phone push waits on the installable app
+"Budget alerts to both partners at 80, 90 and 100%",budgets,should,yes,Couplesplit,yes,Test: 80/90/100% alerts reach both partners' Activity (F10-H1); phone push waits on the installable app | Build: now also pushed to phones that turned notifications on
 Copy last month's budgets,budgets,could,no,new,no,
 Shared savings goals with target and date,goals,should,no,new (Couplesplit goals are personal only),no,
 Contributions to a goal by each partner,goals,should,no,new,no,
 Goal progress card on Home,goals,could,no,new,no,
 "Recurring expenses: weekly, fortnightly, monthly, yearly",recurring,must,yes,Splitwise; Couplesplit,yes,S24/S25 plus Repeat on S09; day 31 lands on the last day of short months; Premium
 All recurring expenses in one list on mobile,recurring,must,no,new,yes,"S24, soonest first, with a per-month total; Splitwise mobile cannot list them"
-Bills calendar with a reminder before each due date,recurring,should,yes,Couplesplit fixed payments,partial,Reminder 1/3/7 days before goes to Activity (push when M2 push lands); no calendar view yet
+Bills calendar with a reminder before each due date,recurring,should,yes,Couplesplit fixed payments,partial,Reminder 1/3/7 days before goes to Activity (push when M2 push lands); no calendar view yet | Build: reminders now pushed too
 Auto-post a recurring expense or ask first,recurring,should,yes,Couplesplit,yes,"""Add it automatically"" or a nudge on the day"
 Suggest a recurring expense when a charge repeats,recurring,could,yes,Couplesplit,no,
 Built-in categories for Indian households,categories,must,yes,Splitwise; Couplesplit (70+),yes,own names and icons | Build: 30 built-in categories

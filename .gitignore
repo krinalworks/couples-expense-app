@@ -46,3 +46,6 @@ e2e/results.json
 test-results/
 playwright-report/
 
+
+# throwaway test certificate (made by playwright.config.ts)
+/e2e/.certs/

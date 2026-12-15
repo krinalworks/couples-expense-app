@@ -38,8 +38,9 @@ if (typeof window !== "undefined") {
 }
 const sub = (fn: () => void) => (subs.add(fn), () => void subs.delete(fn));
 
-const DISMISSED = "couples:install-dismissed";
-const installed = () =>
+export const INSTALL_DISMISSED = "couples:install-dismissed";
+const DISMISSED = INSTALL_DISMISSED;
+export const installed = () =>
   window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 

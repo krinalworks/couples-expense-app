@@ -7,12 +7,13 @@
 import { addDays, addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { PartnerColour } from "@/lib/partners";
+import { checkQuiet } from "@/lib/notify";
 import { checkRecurring, firstIndexFrom, recurrenceDate } from "@/lib/recurrence";
 import { bpsFromIncomes, computeShares } from "./split";
 import {
   DataError, type Activity, type ActivityType, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Gender, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type PlanInfo, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
+  type NotificationPrefs, type PlanInfo, type PushKeys, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
 } from "./types";
 
 /* ------------------------------------------------------------------ storage */
@@ -28,6 +29,7 @@ interface Db {
   activity: (Activity & { coupleId: Id; onlyFor: Id | null })[];
   invites: { coupleId: Id; code: string; token: string; expiresAt: string; revoked: boolean; usedAt: string | null }[];
   budgets: { coupleId: Id; categoryId: Id | null; amountMinor: number }[];
+  prefs: Record<Id, NotificationPrefs>; // userId ->
   recurring: (RecurringRule & { coupleId: Id; nextIndex: number; deletedAt: string | null })[];
   reads: Record<Id, string>; // userId -> last read activity time
 }
@@ -35,7 +37,7 @@ interface Db {
 const KEY = "couples-demo-db-v1";
 const empty = (): Db => ({
   users: [], couples: [], members: [], splitRules: [], categories: [], expenses: [], settlements: [],
-  activity: [], invites: [], budgets: [], recurring: [], reads: {},
+  activity: [], invites: [], budgets: [], recurring: [], prefs: {}, reads: {},
 });
 
 const browser = typeof window !== "undefined";
@@ -673,6 +675,22 @@ export const demo = {
     if (r) r.deletedAt = now();
     save(db);
   },
+
+  /* ---- notifications ---- */
+  async notificationPrefs(): Promise<NotificationPrefs> {
+    const db = load();
+    const s = requireSession();
+    return db.prefs[s.userId] ?? { partnerActivity: true, budgetAlerts: true, billReminders: true, weeklySummary: true, quietStart: null, quietEnd: null };
+  },
+  async setNotificationPrefs(p: NotificationPrefs) {
+    checkQuiet(p);
+    const db = load();
+    db.prefs[requireSession().userId] = p;
+    save(db);
+  },
+  // The demo has no server to send from, so it keeps nothing.
+  async savePushSubscription(sub: PushKeys) { void sub; },
+  async removePushSubscription(endpoint: string) { void endpoint; },
 
   /* ---- plan ---- */
   async features(): Promise<PlanInfo> {

@@ -4,6 +4,7 @@ import { Bell, ChevronRight, Plus, ReceiptText, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InstallCard } from "@/components/app/install";
+import { PushCard } from "@/components/app/notifications";
 import { Screen } from "@/components/app/screen";
 import { retryPending } from "@/lib/data/offline";
 import { ExpenseRow } from "@/components/ui/expense";
@@ -57,6 +58,7 @@ export default function Home() {
           </Banner>
         )}
         <InstallCard />
+        <PushCard />
 
         <Card>
           {i ? (
