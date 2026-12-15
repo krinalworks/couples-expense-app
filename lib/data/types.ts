@@ -92,6 +92,9 @@ export interface Expense {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  /** Only on expenses saved on this phone that haven't reached the server yet. */
+  sync?: "waiting" | "failed";
+  syncError?: string;
 }
 
 export interface ExpenseInput {
@@ -205,7 +208,14 @@ export interface Session {
 }
 
 export class DataError extends Error {
-  constructor(public status: 400 | 401 | 402 | 403 | 404 | 409, message: string) {
+  constructor(public status: 400 | 401 | 402 | 403 | 404 | 409 | 503, message: string) {
     super(message);
+  }
+}
+
+/** The request never reached the server: no signal, or the phone is offline. */
+export class OfflineError extends DataError {
+  constructor(message = "You're offline. Check your connection and try again.") {
+    super(503, message);
   }
 }

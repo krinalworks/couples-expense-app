@@ -3,6 +3,7 @@
 import { ReceiptText, SearchX } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { Screen } from "@/components/app/screen";
+import { retryPending } from "@/lib/data/offline";
 import { DayHeader, ExpenseRow, FilterChip, SearchBar } from "@/components/ui/expense";
 import { Sheet } from "@/components/ui/overlay";
 import { Button, Card, ChipChoice, EmptyState, Segmented, Skeleton } from "@/components/ui/primitives";
@@ -72,7 +73,7 @@ export default function Expenses() {
               <Card key={d.day} className="overflow-hidden p-0" as="div">
                 <DayHeader label={dayLabel(d.day)} totalMinor={d.total} />
                 {d.items.map((e) => (
-                  <ExpenseRow key={e.id} e={expenseRow(e, cats.data ?? [], me, partner)} href={`/expenses/${e.id}`}
+                  <ExpenseRow key={e.id} e={expenseRow(e, cats.data ?? [], me, partner)} href={`/expenses/${e.id}`} onRetry={() => void retryPending(e.clientId)}
                     onRestore={e.deletedAt ? () => api.restoreExpense(e.id) : undefined} />
                 ))}
               </Card>

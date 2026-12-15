@@ -3,7 +3,9 @@
 import { Bell, ChevronRight, Plus, ReceiptText, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { InstallCard } from "@/components/app/install";
 import { Screen } from "@/components/app/screen";
+import { retryPending } from "@/lib/data/offline";
 import { ExpenseRow } from "@/components/ui/expense";
 import { BalanceCard, BudgetMeter, ContributionBar, Money } from "@/components/ui/money";
 import { Avatar } from "@/components/ui/people";
@@ -54,6 +56,7 @@ export default function Home() {
             {partner.name} hasn&apos;t joined yet. Everything you add now will be there when they do.
           </Banner>
         )}
+        <InstallCard />
 
         <Card>
           {i ? (
@@ -98,7 +101,7 @@ export default function Home() {
               body={`Tap + and add the last thing you paid for.${partner.userId ? ` ${partner.name} sees it straight away.` : ""}`}
               action={<Button icon={Plus} onClick={() => router.push("/add")}>Add expense</Button>} />
           ) : recent.data && cats.data ? (
-            <div className="pb-2">{recent.data.map((e) => <ExpenseRow key={e.id} e={expenseRow(e, cats.data!, me, partner)} href={`/expenses/${e.id}`} />)}</div>
+            <div className="pb-2">{recent.data.map((e) => <ExpenseRow key={e.id} e={expenseRow(e, cats.data!, me, partner)} href={`/expenses/${e.id}`} onRetry={() => void retryPending(e.clientId)} />)}</div>
           ) : (
             <div className="grid gap-2 p-4"><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
           )}

@@ -33,7 +33,7 @@ Duplicate hint when both partners log the same bill,add expense,should,no,new,no
 Natural-language entry (450 groceries Aarav paid),add expense,could,no,new,no,AI parse; keypad stays the main path
 Home-screen widget: month total and quick add,add expense,could,yes,Couplesplit This month widget,no,needs the store apps; a web app cannot add widgets
 App icon shortcut to add an expense,add expense,should,no,new,no,web app manifest shortcuts: Android and desktop; not on iPhone
-Offline entry that syncs later,add expense,must,yes,Splitwise offline mode; Fairmony,no,idempotent client IDs | Build: Needs the offline outbox (M2 part 2a)
+Offline entry that syncs later,add expense,must,yes,Splitwise offline mode; Fairmony,yes,"idempotent client IDs | Build: outbox on the phone (F17-H2, F17-E1); edits, deletes and settlements still need a connection and say so"
 Auto-capture from bank and UPI notifications on Android,add expense,could,yes,Couplesplit,no,"phase 2, needs the Android app; check Google Play SMS and notification access rules first"
 Apple Pay capture through Shortcuts on iOS,add expense,could,yes,Couplesplit,no,phase 2; less relevant in India where UPI dominates
 EMI / installment purchases tracked month by month,add expense,could,yes,Couplesplit; Fairmony,no,EMIs are common in India
@@ -124,7 +124,7 @@ Trips with their own budget and currency,trips,could,yes,Couplesplit,no,phase 2
 iOS and Android apps,platform,could,yes,Splitwise; Couplesplit,no,"after the web app (your decision): wrap the same app for the stores, with RevenueCat and Sign in with Apple"
 Partners on different phones share one couple,platform,must,yes,Couplesplit,yes,"Build: Two tabs act as two phones in the demo | Test: two separate accounts in separate browsers share one couple, live (F02-H1, F03-H1); real phones on mobile data are manual check M-4"
 Responsive web app,platform,must,yes,Splitwise,yes,"the first release: mobile-first, same app on a laptop | Build: Checked at 390 and 1440 wide"
-"Installable web app: add to Home Screen, offline app shell",platform,must,no,new,no,"PWA; prompt to install early, because push and safe offline storage on iPhone need it"
+"Installable web app: add to Home Screen, offline app shell",platform,must,no,new,yes,"PWA; prompt to install early, because push and safe offline storage on iPhone need it | Build: manifest, placeholder icons, service worker keeps the main screens; install card on Home (button on Android, two-step hint on iPhone)"
 "Screen readers, large text and contrast",accessibility,must,yes,"Couplesplit (VoiceOver, TalkBack)",partial,Build: No axe violations on built screens; screen-reader walkthrough not done yet
 Live Activities and other glanceable surfaces,platform,could,yes,Couplesplit,no,"phase 2, needs the store apps"
 Groups of 3+ people and simplify debts,groups,could,yes,Splitwise,skip,skip: outside the couples slice; with two people there is one debt

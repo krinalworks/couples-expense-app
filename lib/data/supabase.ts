@@ -12,7 +12,7 @@ import { browserClient } from "@/lib/supabase/client";
 import { ACTIVITY_TYPE as TYPE, describeActivity } from "./activity-text";
 import type { NewPerson, NewSplit } from "./demo";
 import {
-  DataError, type Activity, type Balance, type Budget, type Category, type Couple, type Expense,
+  DataError, OfflineError, type Activity, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
   type PlanInfo, type Session, type SettleMethod, type Settlement, type SplitRule,
 } from "./types";
@@ -36,6 +36,10 @@ const friendly: Record<string, string> = {
 
 function fail(error: { code?: string; message?: string; status?: number } | null | undefined): never {
   const code = error?.code ?? "";
+  // supabase-js reports a fetch that never got an answer as an error with no code.
+  if ((browser && navigator.onLine === false) || (!code && /failed to fetch|networkerror|load failed|network request failed/i.test(error?.message ?? ""))) {
+    throw new OfflineError();
+  }
   const status = (Number(code.slice(2)) || error?.status || 400) as DataError["status"];
   if (code === "PT400" && error?.message) {
     // The schema's PT400 messages are written for people ("your name must be 1 to 40 characters").

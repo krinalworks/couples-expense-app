@@ -11,6 +11,7 @@ import { useGoBack } from "@/lib/nav";
 import { Banner, Button, Segmented, Switch, TextField } from "@/components/ui/primitives";
 import { api, type Category, type Couple, type Expense, type Member, type SplitKind, type SplitParams } from "@/lib/data";
 import { useAction, useLive } from "@/lib/data/hooks";
+import { flash } from "@/components/app/install";
 import { computeShares } from "@/lib/data/split";
 import { addDays, dayLabel, today } from "@/lib/dates";
 import { formatMoney, parseAmount } from "@/lib/money";
@@ -95,6 +96,14 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
       splitKind: kind === "none" ? undefined : kind, splitParams: params, title: title || null, note: note || null,
     });
     const cat = cats.data?.find((c) => c.id === saved.categoryId);
+    if (saved.sync === "waiting" && !editing) {
+      // Offline: the way back to Home reloads the page from the phone, so the message goes with it.
+      flash({ text: `Saved on this phone · ${formatMoney(saved.amountMinor)}. It syncs when you're back online.`, undoDeleteId: saved.id });
+      // A full load on purpose: offline, it comes straight from the service worker.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/home");
+      return;
+    }
     toast({
       text: editing ? "Changes saved" : `Saved ${formatMoney(saved.amountMinor)} · ${cat?.name ?? ""}`,
       tone: "success",

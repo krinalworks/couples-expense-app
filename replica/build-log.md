@@ -20,8 +20,8 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S05 | 2026-12-10 | done | — | — |
 | S06 | 2026-12-10 | partial | QR code, separate revoke | — |
 | S07 | 2026-12-10 | done | — | the signed-out path needs the invite remembered across sign-in |
-| S08 | 2026-12-10 | partial | Us/Me switch, quick-add chips, upcoming bills, offline banner | — |
-| S09 | 2026-12-10 | partial | receipt photo, repeat, duplicate warning, offline queue | grid columns stretched to fit the category chip row and pushed the page sideways; fixed on every screen |
+| S08 | 2026-12-15 | partial | Us/Me switch, quick-add chips, upcoming bills | install card and offline bar added 12-15 |
+| S09 | 2026-12-15 | partial | receipt photo, repeat, duplicate warning (offline queue added 12-15) | grid columns stretched to fit the category chip row and pushed the page sideways; fixed on every screen |
 | S10 | 2026-12-10 | done | — | — |
 | S11 | 2026-12-10 | partial | groups, recent row, create category | — |
 | S12 | 2026-12-10 | partial | edit history, comments, receipt | — |
@@ -62,3 +62,10 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 Four bugs found and fixed test-first (1 S2, 2 S3, 1 S4); none open. Details in
 `replica/test-plan.md` and `replica/bugs.md`. Manual checks M-1 to M-8 need real
 accounts or phones.
+
+## Build: filling the gaps (2026-12-15)
+
+| item | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| Installable app (2j) | 2026-12-15 | done | real icons and name (/replica-brand) | Chromium's test offline switch blocks page loads before the service worker answers, so the offline tests run their own app server and stop it |
+| Offline logging (2a) | 2026-12-15 | done | edit, delete and settle offline (they say they need a connection); expense detail and edit screens open offline only if opened online before | **Bigger than it looked**: screens also need their last data offline, so every read is now kept on the phone; and the database client retries for a long time, so the app trusts the phone's offline signal and uses the copy at once |

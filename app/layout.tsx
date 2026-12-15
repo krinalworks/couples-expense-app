@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ToastProvider } from "@/components/ui/overlay";
+import { Flash, ServiceWorker } from "@/components/app/install";
 import "./globals.css";
 
 // Inter (SIL Open Font License), self-hosted from @fontsource-variable/inter.
@@ -14,6 +15,8 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: "Couples expenses",
   description: "Log shared expenses in seconds and see your money together.",
+  appleWebApp: { capable: true, title: "Couples", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -30,7 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={inter.variable} suppressHydrationWarning>
       <body>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>{children}<Flash /></ToastProvider>
+        <ServiceWorker />
       </body>
     </html>
   );
