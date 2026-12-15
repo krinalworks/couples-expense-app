@@ -8,13 +8,14 @@
 import type { RealtimeChannel, Session as SbSession } from "@supabase/supabase-js";
 import { addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import type { PartnerColour } from "@/lib/partners";
+import { checkRecurring } from "@/lib/recurrence";
 import { browserClient } from "@/lib/supabase/client";
 import { ACTIVITY_TYPE as TYPE, describeActivity } from "./activity-text";
 import type { NewPerson, NewSplit } from "./demo";
 import {
   DataError, OfflineError, type Activity, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type PlanInfo, type Session, type SettleMethod, type Settlement, type SplitRule,
+  type PlanInfo, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitRule,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -200,7 +201,7 @@ function toExpense(r: Row, members: Member[]): Expense {
   return {
     id: r.id, clientId: r.client_id, coupleId: r.couple_id, amountMinor: Number(r.amount_minor), currency: "INR",
     title: r.title, note: r.note, categoryId: r.category_id, spentOn: r.spent_on, paidBy: r.paid_by, scope: r.scope,
-    ownerMemberId: r.owner_member_id, isPrivate: r.is_private, splitKind: r.split_kind,
+    ownerMemberId: r.owner_member_id, isPrivate: r.is_private, splitKind: r.split_kind, recurringRuleId: r.recurring_rule_id ?? null,
     splitParams: r.split_params ? {
       slot1Bps: r.split_params.slot1_bps, slot1Shares: r.split_params.slot1_shares,
       slot2Shares: r.split_params.slot2_shares, slot1OwedMinor: r.split_params.slot1_owed_minor,
@@ -611,6 +612,36 @@ export const supabaseApi = {
     emit();
   },
 
+  /* ---- repeating costs ---- */
+  async listRecurring(): Promise<RecurringRule[]> {
+    const { coupleId } = await ctx();
+    const { data, error } = await sb().from("recurring_rules")
+      .select("id, title, amount_minor, category_id, paid_by, scope, is_private, frequency, anchor_on, next_due_on, end_on, remind_days_before, auto_post, paused_at, created_at")
+      .eq("couple_id", coupleId).is("deleted_at", null).order("next_due_on");
+    if (error) fail(error);
+    return (data as Row[]).map(toRecurring);
+  },
+  async saveRecurring(input: RecurringInput): Promise<RecurringRule> {
+    checkRecurring(input);
+    const { coupleId } = await ctx();
+    const row = await rpc<Row>("save_recurring_rule", { p: {
+      couple_id: coupleId, id: input.id ?? null, title: input.title?.trim() || null, amount_minor: input.amountMinor,
+      category_id: input.categoryId, paid_by: input.paidBy, scope: input.scope, frequency: input.frequency,
+      anchor_on: input.anchorOn, end_on: input.endOn, remind_days_before: input.remindDaysBefore, auto_post: input.autoPost,
+      start_after: input.skipFirst ? input.anchorOn : null,
+    } });
+    emit();
+    return toRecurring(row);
+  },
+  async setRecurringPaused(id: Id, paused: boolean) {
+    await rpc("set_recurring_paused", { p_id: id, p_paused: paused });
+    emit();
+  },
+  async deleteRecurring(id: Id) {
+    await rpc("delete_recurring_rule", { p_id: id });
+    emit();
+  },
+
   /* ---- plan ---- */
   async features(): Promise<PlanInfo> {
     const { coupleId } = await ctx();
@@ -637,7 +668,7 @@ export const supabaseApi = {
     const readAt = reads.data?.last_read_at ?? "";
     const catNames = new Map(((cats.data ?? []) as Row[]).map((c) => [c.id as Id, c.name as string]));
     return (acts.data as Row[])
-      .filter((a) => a.type !== "weekly_summary" && a.type !== "bill_due" && a.type !== "bill_reminder")
+      .filter((a) => a.type !== "weekly_summary")
       .map((a) => ({
         id: String(a.id), type: TYPE[a.type] ?? "split_changed", actorMember: a.actor_member_id, entityId: a.entity_id,
         ...describeActivity(a, members, catNames), createdAt: a.created_at,
@@ -665,3 +696,12 @@ export const supabaseApi = {
 function listExpensesWith(f: ListFilters, matchCategories: boolean): Promise<Expense[]> {
   return supabaseApi.listExpensesRaw(f, matchCategories);
 }
+
+function toRecurring(r: Row): RecurringRule {
+  return {
+    id: r.id, title: r.title, amountMinor: Number(r.amount_minor), categoryId: r.category_id, paidBy: r.paid_by,
+    scope: r.scope, isPrivate: r.is_private, frequency: r.frequency, anchorOn: r.anchor_on, nextDueOn: r.next_due_on,
+    endOn: r.end_on, remindDaysBefore: r.remind_days_before, autoPost: r.auto_post, paused: !!r.paused_at, createdAt: r.created_at,
+  };
+}
+

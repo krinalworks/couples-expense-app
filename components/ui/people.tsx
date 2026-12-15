@@ -53,11 +53,13 @@ export function AvatarPair({ a, b, size = 32 }: { a: Person; b: Person; size?: A
 }
 
 /** "Paid by": a radio group of the two partners. */
-export function PayerToggle({ me, partner, value, onChange }: {
+export function PayerToggle({ me, partner, value, onChange, future }: {
   me: Person; partner: Person; value: "me" | "partner"; onChange: (v: "me" | "partner") => void;
+  /** For something not paid yet: "You pay", "Aarav pays". */
+  future?: boolean;
 }) {
   return (
-    <RadioGroup.Root aria-label="Paid by" value={value} onValueChange={(v) => onChange(v as "me" | "partner")} className="grid grid-cols-2 gap-2">
+    <RadioGroup.Root aria-label={future ? "Who pays" : "Paid by"} value={value} onValueChange={(v) => onChange(v as "me" | "partner")} className="grid grid-cols-2 gap-2">
       {([["me", me, "You"], ["partner", partner, partner.name]] as const).map(([key, p, label]) => (
         <RadioGroup.Item
           key={key}
@@ -66,7 +68,7 @@ export function PayerToggle({ me, partner, value, onChange }: {
           style={value === key ? { boxShadow: `inset 0 0 0 2px ${solid(p.colour)}` } : undefined}
         >
           <Avatar person={p} size={32} decorative />
-          <span className="flex-1 text-sm font-semibold">{label} paid</span>
+          <span className="flex-1 text-sm font-semibold">{label} {future ? (key === "me" ? "pay" : "pays") : "paid"}</span>
           <Check aria-hidden className="size-4 opacity-0 group-data-[state=checked]:opacity-100" />
         </RadioGroup.Item>
       ))}

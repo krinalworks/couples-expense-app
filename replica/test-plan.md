@@ -78,7 +78,7 @@ guards, export, push routing, cron (`routes.mjs`); keyboard-only logging (`keybo
 
 ## Not testable yet (not built)
 
-F11 goals, F12 recurring bills, F15 unlink, F17 offline logging, F18 Splitwise import.
+F11 goals, F15 unlink, F18 Splitwise import. (F12 repeating costs: `e2e/specs/f12-recurring.spec.ts`, 10 cases. F17 offline: `e2e/specs/offline-install.spec.ts`, 4 cases.)
 Their cases get written when the screens exist.
 
 ## Manual checklist (needs your accounts or a real phone)

@@ -11,8 +11,12 @@ export const ACTIVITY_TYPE: Record<string, ActivityType> = {
   expense_added: "expense_added", expense_updated: "expense_edited", expense_deleted: "expense_deleted",
   expense_restored: "expense_restored", settlement_added: "settlement_added", settlement_deleted: "settlement_deleted",
   partner_joined: "partner_joined", rule_changed: "split_changed", settings_changed: "split_changed",
-  budget_alert: "budget_set", partner_left: "partner_joined",
+  budget_alert: "budget_set", partner_left: "partner_joined", bill_due: "bill_due", bill_reminder: "bill_reminder",
 };
+
+function shortDate(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+}
 
 export function describeActivity(a: Row, members: Member[], cats: Map<Id, string>): { summary: string; detail?: string } {
   const name = (id: Id | null) => members.find((m) => m.id === id)?.name ?? "Someone";
@@ -62,6 +66,10 @@ export function describeActivity(a: Row, members: Member[], cats: Map<Id, string
         summary: `${d.threshold}% of the ${d.category_id ? (cats.get(d.category_id) ?? "category") + " " : "monthly "}budget used`,
         detail: `${money(d.spent_minor)} of ${money(d.amount_minor)} this month`,
       };
+    case "bill_due":
+      return { summary: `${d.title || "A repeating cost"} is due today, ${money(d.amount_minor)}`, detail: "Add it when it's paid. It wasn't added automatically." };
+    case "bill_reminder":
+      return { summary: `${d.title || "A repeating cost"} is due on ${shortDate(d.due_on)}`, detail: `${money(d.amount_minor)}. Coming up soon.` };
     case "partner_joined":
       return { summary: `${d.display_name ?? who} joined`, detail: "You're both in. Everything you add now shows up for both of you." };
     case "partner_left":

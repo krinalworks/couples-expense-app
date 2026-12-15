@@ -21,7 +21,7 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S06 | 2026-12-10 | partial | QR code, separate revoke | — |
 | S07 | 2026-12-10 | done | — | the signed-out path needs the invite remembered across sign-in |
 | S08 | 2026-12-15 | partial | Us/Me switch, quick-add chips, upcoming bills | install card and offline bar added 12-15 |
-| S09 | 2026-12-15 | partial | receipt photo, repeat, duplicate warning (offline queue added 12-15) | grid columns stretched to fit the category chip row and pushed the page sideways; fixed on every screen |
+| S09 | 2026-12-15 | partial | receipt photo, duplicate warning (offline queue and Repeat added 12-15) | grid columns stretched to fit the category chip row and pushed the page sideways; fixed on every screen |
 | S10 | 2026-12-10 | done | — | — |
 | S11 | 2026-12-10 | partial | groups, recent row, create category | — |
 | S12 | 2026-12-10 | partial | edit history, comments, receipt | — |
@@ -34,7 +34,9 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S19 | 2026-12-10 | done | budget line (needs category budgets) | — |
 | S20 | 2026-12-10 | partial | category limits, alert badges (premium) | — |
 | S21 | 2026-12-10 | partial | category, alert thresholds, copy last month | — |
-| S22–S25 | — | not started | goals and repeating costs (placeholder screens) | — |
+| S22–S23 | — | not started | goals (placeholder screens) | — |
+| S24 | 2026-12-15 | partial | calendar view; "mark as paid" for ask-first costs (the nudge says to add it by hand) | a long name pushed rows past the screen edge; the list needed its own one-column grid |
+| S25 | 2026-12-15 | done | custom split for one cost (uses the usual split) | the tab bar covered Save on screens below Plan; now hidden there, as below Expenses |
 | S26 | 2026-12-10 | done | Restore from a delete row | — |
 | S27 | 2026-12-10 | done | — | — |
 | S28 | 2026-12-10 | partial | photo, UPI ID | — |
@@ -68,4 +70,5 @@ accounts or phones.
 | item | date | status | missing | harder than expected |
 | --- | --- | --- | --- | --- |
 | Installable app (2j) | 2026-12-15 | done | real icons and name (/replica-brand) | Chromium's test offline switch blocks page loads before the service worker answers, so the offline tests run their own app server and stop it |
+| Repeating costs (2f) | 2026-12-15 | done | calendar, mark as paid, a custom split per cost, reminders as push (comes with push) | the database job already existed; turning on Repeat for today's expense would have added it twice, so the save can now skip the first date (new migration) |
 | Offline logging (2a) | 2026-12-15 | done | edit, delete and settle offline (they say they need a connection); expense detail and edit screens open offline only if opened online before | **Bigger than it looked**: screens also need their last data offline, so every read is now kept on the phone; and the database client retries for a long time, so the app trusts the phone's offline signal and uses the copy at once |

@@ -52,6 +52,8 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
   const [triedSave, setTriedSave] = useState(false);
   const [picking, setPicking] = useState(false);
   const [clientId] = useState(() => crypto.randomUUID());
+  const [repeat, setRepeat] = useState(false);
+  const plan = useLive(() => api.features());
 
   const minor = parseAmount(amount) ?? 0;
   const payerMember = payer === "me" ? me : partner;
@@ -88,6 +90,12 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
     : !minor ? (override ? splitSummary(override, me, partner) : "Split by your usual rule")
     : `${payer === "me" ? `${other.name} owes you` : `You owe ${payerMember.name}`} ${formatMoney(otherOwes)}`;
 
+  // Repeat makes a monthly repeating cost starting from this one. It uses the usual
+  // split, so it's offered only where that's what this expense uses.
+  const canRepeat = !editing && !!plan.data?.features.includes("recurring")
+    && ((forWho === "us" && !override) || (forWho === "me" && !isPrivate));
+  const repeating = canRepeat && repeat;
+
   const save = useAction(async () => {
     const saved = await api.saveExpense({
       id: editing?.id, version: editing?.version, clientId: editing?.clientId ?? clientId,
@@ -104,8 +112,20 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
       window.location.assign("/home");
       return;
     }
+    let repeatNote = "";
+    if (repeating) {
+      try {
+        const r = await api.saveRecurring({
+          title: title || null, amountMinor: saved.amountMinor, categoryId: saved.categoryId, paidBy: saved.paidBy,
+          scope: saved.scope, frequency: "monthly", anchorOn: saved.spentOn, endOn: null, remindDaysBefore: null, autoPost: true, skipFirst: true,
+        });
+        repeatNote = ` · repeats ${dayLabel(r.nextDueOn)}`;
+      } catch (e) {
+        repeatNote = `. The repeat wasn't set: ${(e as Error).message}`;
+      }
+    }
     toast({
-      text: editing ? "Changes saved" : `Saved ${formatMoney(saved.amountMinor)} · ${cat?.name ?? ""}`,
+      text: editing ? "Changes saved" : `Saved ${formatMoney(saved.amountMinor)} · ${cat?.name ?? ""}${repeatNote}`,
       tone: "success",
       undo: editing ? undefined : () => { api.deleteExpense(saved.id); },
     });
@@ -182,6 +202,13 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
           )}
         </div>
 
+        {canRepeat && (
+          <div className="-my-2">
+            <Switch label="Repeat every month" description={repeat ? `Added again on the ${ordinal(Number(date.slice(8, 10)))} of each month. Change it in Plan.` : "For rent, bills and subscriptions."}
+              checked={repeat} onCheckedChange={setRepeat} />
+          </div>
+        )}
+
         {showNote ? (
           <div className="grid gap-3">
             <TextField label="Name (optional)" placeholder={cats.data?.find((c) => c.id === categoryId)?.name ?? "What was it?"} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -204,6 +231,11 @@ export function ExpenseForm({ couple, me, partner, editing }: { couple: Couple; 
         onSave={(o) => { setOverride(o); setSplitOpen(false); }} />
     </form>
   );
+}
+
+function ordinal(n: number) {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
+  return `${n}${s}`;
 }
 
 function splitSummary(o: NonNullable<Override>, me: Member, partner: Member) {

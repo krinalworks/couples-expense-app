@@ -92,6 +92,8 @@ export interface Expense {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  /** Set when a repeating cost added this expense. */
+  recurringRuleId?: Id | null;
   /** Only on expenses saved on this phone that haven't reached the server yet. */
   sync?: "waiting" | "failed";
   syncError?: string;
@@ -147,7 +149,8 @@ export interface Settlement {
 
 export type ActivityType =
   | "expense_added" | "expense_edited" | "expense_deleted" | "expense_restored"
-  | "settlement_added" | "settlement_deleted" | "partner_joined" | "split_changed" | "budget_set";
+  | "settlement_added" | "settlement_deleted" | "partner_joined" | "split_changed" | "budget_set"
+  | "bill_due" | "bill_reminder";
 
 export interface Activity {
   id: Id;
@@ -177,6 +180,42 @@ export interface InvitePreview {
 export interface Budget {
   categoryId: Id | null; // null = overall
   amountMinor: Minor;
+}
+
+export type Frequency = "weekly" | "fortnightly" | "monthly" | "yearly";
+
+export interface RecurringRule {
+  id: Id;
+  title: string | null;
+  amountMinor: Minor;
+  categoryId: Id;
+  paidBy: Id;
+  scope: Scope;
+  isPrivate: boolean;
+  frequency: Frequency;
+  anchorOn: string; // first date, yyyy-mm-dd
+  nextDueOn: string;
+  endOn: string | null;
+  remindDaysBefore: number | null;
+  autoPost: boolean;
+  paused: boolean;
+  createdAt: string;
+}
+
+export interface RecurringInput {
+  id?: Id;
+  title: string | null;
+  amountMinor: Minor;
+  categoryId: Id;
+  paidBy: Id;
+  scope: Scope;
+  frequency: Frequency;
+  anchorOn: string;
+  endOn: string | null;
+  remindDaysBefore: number | null;
+  autoPost: boolean;
+  /** The first date was already logged as an expense: start from the one after. */
+  skipFirst?: boolean;
 }
 
 export interface MonthInsights {

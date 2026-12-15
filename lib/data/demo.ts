@@ -7,11 +7,12 @@
 import { addDays, addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { PartnerColour } from "@/lib/partners";
+import { checkRecurring, firstIndexFrom, recurrenceDate } from "@/lib/recurrence";
 import { bpsFromIncomes, computeShares } from "./split";
 import {
   DataError, type Activity, type ActivityType, type Balance, type Budget, type Category, type Couple, type Expense,
   type ExpenseInput, type Gender, type Id, type Invite, type InvitePreview, type ListFilters, type Member, type MonthInsights,
-  type PlanInfo, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
+  type PlanInfo, type RecurringInput, type RecurringRule, type Session, type SettleMethod, type Settlement, type SplitMode, type SplitRule,
 } from "./types";
 
 /* ------------------------------------------------------------------ storage */
@@ -27,13 +28,14 @@ interface Db {
   activity: (Activity & { coupleId: Id; onlyFor: Id | null })[];
   invites: { coupleId: Id; code: string; token: string; expiresAt: string; revoked: boolean; usedAt: string | null }[];
   budgets: { coupleId: Id; categoryId: Id | null; amountMinor: number }[];
+  recurring: (RecurringRule & { coupleId: Id; nextIndex: number; deletedAt: string | null })[];
   reads: Record<Id, string>; // userId -> last read activity time
 }
 
 const KEY = "couples-demo-db-v1";
 const empty = (): Db => ({
   users: [], couples: [], members: [], splitRules: [], categories: [], expenses: [], settlements: [],
-  activity: [], invites: [], budgets: [], reads: {},
+  activity: [], invites: [], budgets: [], recurring: [], reads: {},
 });
 
 const browser = typeof window !== "undefined";
@@ -86,6 +88,49 @@ function ctx(db: Db) {
 }
 
 /* ------------------------------------------------------------------ helpers */
+
+// The same split as public.plan_features.
+const FREE = ["logging", "balance", "settle", "search", "monthly_insights", "budget_overall", "budget_alerts", "personal_space"];
+const PREMIUM = ["yearly_insights", "category_budgets", "goals", "recurring", "export", "multi_currency", "receipts"];
+
+function publicRule(r: Db["recurring"][number]): RecurringRule {
+  return {
+    id: r.id, title: r.title, amountMinor: r.amountMinor, categoryId: r.categoryId, paidBy: r.paidBy, scope: r.scope,
+    isPrivate: r.isPrivate, frequency: r.frequency, anchorOn: r.anchorOn, nextDueOn: r.nextDueOn, endOn: r.endOn,
+    remindDaysBefore: r.remindDaysBefore, autoPost: r.autoPost, paused: r.paused, createdAt: r.createdAt,
+  };
+}
+
+/** What the database's 15-minute job does: add every repeating cost that has come due. */
+function postDue(db: Db, coupleId: Id) {
+  const t = today();
+  let changed = false;
+  const [m1, m2] = slots(db, coupleId);
+  for (const r of db.recurring) {
+    if (r.coupleId !== coupleId || r.paused || r.deletedAt) continue;
+    while (r.nextDueOn <= t && (!r.endOn || r.nextDueOn <= r.endOn)) {
+      const due = r.nextDueOn;
+      if (r.autoPost) {
+        const ts = now();
+        const kind = r.scope === "personal" ? "none" : "rule";
+        db.expenses.push({
+          id: uuid(), clientId: `${r.id}:${due}`, coupleId, amountMinor: r.amountMinor, currency: "INR", title: r.title, note: null,
+          categoryId: r.categoryId, spentOn: due, paidBy: r.paidBy, scope: r.scope, ownerMemberId: r.scope === "personal" ? r.paidBy : null,
+          isPrivate: r.isPrivate, splitKind: kind, splitParams: null,
+          shares: r.scope === "personal" ? [] : computeShares(r.amountMinor, r.paidBy, m1.id, m2.id, kind, null, ruleOn(db, coupleId, due)),
+          version: 1, createdBy: null, updatedBy: null, createdAt: ts, updatedAt: ts, deletedAt: null, recurringRuleId: r.id,
+        });
+        log(db, coupleId, "expense_added", null, null, `Added automatically: ${r.title || catName(db, r.categoryId)}, ${formatMoney(r.amountMinor)}`);
+      } else {
+        log(db, coupleId, "bill_due", null, r.id, `${r.title || catName(db, r.categoryId)} is due today, ${formatMoney(r.amountMinor)}`, "Add it when it's paid. It wasn't added automatically.");
+      }
+      r.nextIndex += 1;
+      r.nextDueOn = recurrenceDate(r.anchorOn, r.frequency, r.nextIndex);
+      changed = true;
+    }
+  }
+  if (changed) save(db);
+}
 
 function ruleOn(db: Db, coupleId: Id, on: string): SplitRule {
   const rules = db.splitRules.filter((r) => r.coupleId === coupleId && r.effectiveFrom <= on).sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
@@ -434,6 +479,7 @@ export const demo = {
   async listExpenses(f: ListFilters = {}): Promise<Expense[]> {
     const db = load();
     const { coupleId, me } = ctx(db);
+    postDue(db, coupleId);
     const q = f.q?.trim().toLowerCase();
     const qAmount = q && /^[\d,.]+$/.test(q) ? Math.round(parseFloat(q.replace(/,/g, "")) * 100) : null;
     return db.expenses
@@ -575,13 +621,67 @@ export const demo = {
     save(db);
   },
 
+  /* ---- repeating costs ---- */
+  async listRecurring(): Promise<RecurringRule[]> {
+    const db = load();
+    const { coupleId, me } = ctx(db);
+    postDue(db, coupleId);
+    return db.recurring
+      .filter((r) => r.coupleId === coupleId && !r.deletedAt && (!r.isPrivate || r.paidBy === me.id))
+      .sort((a, b) => a.nextDueOn.localeCompare(b.nextDueOn))
+      .map(publicRule);
+  },
+  async saveRecurring(input: RecurringInput): Promise<RecurringRule> {
+    await wait();
+    checkRecurring(input);
+    const db = load();
+    const { coupleId, me } = ctx(db);
+    if (!(await demo.features()).features.includes("recurring")) throw new DataError(402, "Repeating costs come with Premium.");
+    const [m1, m2] = slots(db, coupleId);
+    if (![m1.id, m2.id].includes(input.paidBy)) throw new DataError(400, "Pick who pays.");
+    if (!db.categories.some((c) => c.id === input.categoryId && c.coupleId === coupleId)) throw new DataError(400, "Pick a category.");
+    const n = firstIndexFrom(input.anchorOn, input.frequency, today(), input.skipFirst ? input.anchorOn : null);
+    const fields = {
+      title: input.title?.trim() || null, amountMinor: input.amountMinor, categoryId: input.categoryId, paidBy: input.paidBy,
+      scope: input.scope, isPrivate: false, frequency: input.frequency, anchorOn: input.anchorOn,
+      nextIndex: n, nextDueOn: recurrenceDate(input.anchorOn, input.frequency, n), endOn: input.endOn,
+      remindDaysBefore: input.remindDaysBefore, autoPost: input.autoPost,
+    };
+    let rule = input.id ? db.recurring.find((r) => r.id === input.id && r.coupleId === coupleId && !r.deletedAt) : undefined;
+    if (input.id && !rule) throw new DataError(404, "This repeating cost was deleted.");
+    if (rule) Object.assign(rule, fields);
+    else {
+      rule = { id: uuid(), coupleId, paused: false, createdAt: now(), deletedAt: null, ...fields };
+      db.recurring.push(rule);
+    }
+    void me;
+    save(db);
+    return publicRule(rule);
+  },
+  async setRecurringPaused(id: Id, paused: boolean) {
+    const db = load();
+    const { coupleId } = ctx(db);
+    const r = db.recurring.find((x) => x.id === id && x.coupleId === coupleId && !x.deletedAt);
+    if (!r) throw new DataError(404, "This repeating cost was deleted.");
+    r.paused = paused;
+    save(db);
+  },
+  async deleteRecurring(id: Id) {
+    const db = load();
+    const { coupleId } = ctx(db);
+    const r = db.recurring.find((x) => x.id === id && x.coupleId === coupleId);
+    if (r) r.deletedAt = now();
+    save(db);
+  },
+
   /* ---- plan ---- */
   async features(): Promise<PlanInfo> {
     const db = load();
     const { coupleId } = ctx(db);
     const c = db.couples.find((x) => x.id === coupleId)!;
     const trialEnds = new Date(new Date(c.createdAt).getTime() + 14 * 864e5).toISOString();
-    return { plan: trialEnds > now() ? "premium" : "free", features: [], trialEndsAt: trialEnds > now() ? trialEnds : null, subscription: null };
+    const premium = trialEnds > now();
+    return { plan: premium ? "premium" : "free", features: premium ? [...FREE, ...PREMIUM] : FREE, trialEndsAt: premium ? trialEnds : null, subscription: null };
   },
 
   /* ---- activity ---- */

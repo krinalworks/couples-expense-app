@@ -65,7 +65,7 @@ export function MainTabs() {
   const path = usePathname();
   const active = path.startsWith("/expenses") ? "expenses" : path.startsWith("/insights") ? "insights" : path.startsWith("/plan") ? "plan" : path.startsWith("/home") ? "home" : "";
   const unread = useLive(async () => (api.getSession() && (await api.myCouple()) ? (await api.listActivity()).filter((a) => a.unread).length : 0));
-  const show = ["home", "expenses", "insights", "plan"].includes(active) && !/^\/expenses\/./.test(path);
+  const show = ["home", "expenses", "insights", "plan"].includes(active) && !/^\/(expenses|plan)\/./.test(path);
   if (!show) return null;
   return <TabBar active={active} addHref="/add" badges={unread.data ? { home: unread.data } : {}} />;
 }

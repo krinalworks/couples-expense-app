@@ -124,7 +124,7 @@ export interface ExpenseRowData {
 }
 
 export function ExpenseRow({ e, href = "#", onRestore, onRetry }: { e: ExpenseRowData; href?: string; onRestore?: () => void; onRetry?: () => void }) {
-  const label = `${e.title}, ${formatMoney(e.amountMinor)}, paid by ${e.paidBy.name}${e.meta ? `, ${e.meta}` : ""}${e.deleted ? ", deleted" : ""}${e.sync === "waiting" ? ", waiting to sync" : e.sync === "failed" ? ", not synced" : ""}`;
+  const label = `${e.title}, ${formatMoney(e.amountMinor)}, paid by ${e.paidBy.name}${e.meta ? `, ${e.meta}` : ""}${e.recurring ? ", repeats" : ""}${e.deleted ? ", deleted" : ""}${e.sync === "waiting" ? ", waiting to sync" : e.sync === "failed" ? ", not synced" : ""}`;
   return (
     <div className="relative flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2/60 active:bg-surface-2">
       <CategoryIcon category={e.category} archived={e.deleted} />

@@ -154,7 +154,7 @@ export let retryPending: (clientId: Id) => Promise<void> = async () => {};
 
 const READS = [
   "myCouple", "listCategories", "getExpense", "listExpensesRaw", "memberBalances", "listSettlements", "insightsMonth",
-  "listBudgets", "features", "listActivity", "currentInvite",
+  "listBudgets", "features", "listActivity", "listRecurring", "currentInvite",
 ] as const;
 
 export function withOffline(inner: Api): Api {

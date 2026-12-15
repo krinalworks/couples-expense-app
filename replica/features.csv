@@ -83,10 +83,10 @@ Copy last month's budgets,budgets,could,no,new,no,
 Shared savings goals with target and date,goals,should,no,new (Couplesplit goals are personal only),no,
 Contributions to a goal by each partner,goals,should,no,new,no,
 Goal progress card on Home,goals,could,no,new,no,
-"Recurring expenses: weekly, fortnightly, monthly, yearly",recurring,must,yes,Splitwise; Couplesplit,no,
-All recurring expenses in one list on mobile,recurring,must,no,new,no,Splitwise mobile cannot list them
-Bills calendar with a reminder before each due date,recurring,should,yes,Couplesplit fixed payments,no,
-Auto-post a recurring expense or ask first,recurring,should,yes,Couplesplit,no,
+"Recurring expenses: weekly, fortnightly, monthly, yearly",recurring,must,yes,Splitwise; Couplesplit,yes,S24/S25 plus Repeat on S09; day 31 lands on the last day of short months; Premium
+All recurring expenses in one list on mobile,recurring,must,no,new,yes,"S24, soonest first, with a per-month total; Splitwise mobile cannot list them"
+Bills calendar with a reminder before each due date,recurring,should,yes,Couplesplit fixed payments,partial,Reminder 1/3/7 days before goes to Activity (push when M2 push lands); no calendar view yet
+Auto-post a recurring expense or ask first,recurring,should,yes,Couplesplit,yes,"""Add it automatically"" or a nudge on the day"
 Suggest a recurring expense when a charge repeats,recurring,could,yes,Couplesplit,no,
 Built-in categories for Indian households,categories,must,yes,Splitwise; Couplesplit (70+),yes,own names and icons | Build: 30 built-in categories
 "Custom categories: name, icon, colour",categories,should,yes,Fairmony Premium,no,

@@ -23,7 +23,7 @@ export function expenseRow(e: Expense, cats: Category[], me: Member, partner: Me
   return {
     id: e.id, title: e.title || category.name, category, amountMinor: e.amountMinor,
     paidBy: { ...person(payer), name: mine ? "You" : payer.name }, meta,
-    personal: e.scope === "personal", isPrivate: e.isPrivate, deleted: !!e.deletedAt, sync: e.sync,
+    personal: e.scope === "personal", isPrivate: e.isPrivate, deleted: !!e.deletedAt, sync: e.sync, recurring: !!e.recurringRuleId,
   };
 }
 
