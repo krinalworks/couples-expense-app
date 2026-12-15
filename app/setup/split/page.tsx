@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SetupStep } from "@/components/app/setup-step";
+import { useToast } from "@/components/ui/overlay";
 import { Banner, Button, RadioCards, TextField } from "@/components/ui/primitives";
 import { api, type SplitMode } from "@/lib/data";
 import { useAction } from "@/lib/data/hooks";
 import { bpsFromIncomes } from "@/lib/data/split";
 import { parseAmount } from "@/lib/money";
+import { dataUrlToBlob } from "@/lib/photo";
 import { clearDraft, readDraft } from "@/lib/setup";
 
 const filled = (v: string) => parseAmount(v.replace(/,/g, "")) !== null;
@@ -15,6 +17,7 @@ const filled = (v: string) => parseAmount(v.replace(/,/g, "")) !== null;
 // S05 How you split.
 export default function Split() {
   const router = useRouter();
+  const toast = useToast();
   const [draft] = useState(() => (typeof window === "undefined" ? {} : readDraft()));
   const a = draft.me?.name ?? "You";
   const b = draft.partner?.name ?? "Partner";
@@ -39,6 +42,15 @@ export default function Split() {
       me: draft.me, partner: draft.partner,
       split: { mode, slot1Bps: bps ?? 5000, slot1IncomeMinor: mode === "income" ? i1 : undefined, slot2IncomeMinor: mode === "income" ? i2 : undefined },
     });
+    if (draft.me.photo) {
+      // A photo that fails to upload shouldn't stop setup: it can be added in Profile.
+      try {
+        const c = await api.myCouple();
+        if (c) await api.setMemberPhoto(c.me.id, await dataUrlToBlob(draft.me.photo));
+      } catch {
+        toast({ text: "Your photo didn't upload. You can add it in Profile.", tone: "error" });
+      }
+    }
     clearDraft();
     router.replace("/setup/invite");
   });

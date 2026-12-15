@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { BackHeader, Screen } from "@/components/app/screen";
+import { PhotoPicker } from "@/components/app/photo-picker";
+import { BackHeader, Screen, ScreenSkeleton } from "@/components/app/screen";
 import { useToast } from "@/components/ui/overlay";
-import { Avatar, SwatchPicker } from "@/components/ui/people";
+import { SwatchPicker } from "@/components/ui/people";
 import { Banner, Button, ChipChoice, TextField } from "@/components/ui/primitives";
 import { api, type Gender, type Member } from "@/lib/data";
 import { useAction, useCouple } from "@/lib/data/hooks";
 import { person } from "@/lib/view";
 
-// S28 Profile. Photo and UPI ID come with the real backend (storage, M2 part 2b).
+// S28 Profile: photo, name, colour, gender.
 export default function ProfilePage() {
   const c = useCouple();
-  if (!c.data) return null;
+  if (!c.data) return <ScreenSkeleton />;
   return <ProfileForm me={c.data.me} partner={c.data.partner} />;
 }
 
@@ -30,7 +31,9 @@ function ProfileForm({ me, partner }: { me: Member; partner: Member }) {
     <Screen>
       <BackHeader title="Profile" back="/settings" />
       <form className="grid grid-cols-[minmax(0,1fr)] gap-6 px-4" onSubmit={(e) => { e.preventDefault(); save.run(); }}>
-        <div className="flex justify-center pt-2"><Avatar person={{ ...person(me), name: name || "?", colour }} size={88} /></div>
+        <PhotoPicker person={{ ...person(me), name: name || "?", colour }}
+          onPick={async (photo) => { await api.setMemberPhoto(me.id, photo); toast({ text: "Photo saved", tone: "success" }); }}
+          onRemove={async () => { await api.setMemberPhoto(me.id, null); toast({ text: "Photo removed", tone: "success" }); }} />
         <TextField label="Your name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} error={!name.trim() ? "Your name can't be empty." : undefined} />
         <div>
           <p className="mb-2 text-sm font-semibold">Your colour</p>

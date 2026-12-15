@@ -8,6 +8,7 @@ import { addDays, addMonths, daysIn, monthOf, today } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { PartnerColour } from "@/lib/partners";
 import { checkQuiet } from "@/lib/notify";
+import { blobToDataUrl } from "@/lib/photo";
 import { checkRecurring, firstIndexFrom, recurrenceDate } from "@/lib/recurrence";
 import { bpsFromIncomes, computeShares } from "./split";
 import {
@@ -273,6 +274,11 @@ export const demo = {
     return id;
   },
 
+  async setMemberPhoto(memberId: Id, photo: Blob | null) {
+    const url = photo ? await blobToDataUrl(photo) : undefined;
+    await demo.updateMember(memberId, { photo: url });
+  },
+
   async updateMember(id: Id, f: Partial<Pick<Member, "name" | "colour" | "gender" | "photo">>) {
     await wait();
     const db = load();
@@ -286,7 +292,7 @@ export const demo = {
     }
     if (f.colour) m.colour = f.colour;
     if (f.gender !== undefined) m.gender = f.gender;
-    if (f.photo !== undefined) m.photo = f.photo;
+    if ("photo" in f) m.photo = f.photo;
     save(db);
   },
 

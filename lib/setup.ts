@@ -3,7 +3,7 @@ import type { Gender } from "@/lib/data";
 import type { PartnerColour } from "@/lib/partners";
 
 export interface SetupDraft {
-  me?: { name: string; colour: PartnerColour; gender?: Gender };
+  me?: { name: string; colour: PartnerColour; gender?: Gender; photo?: string };   // photo: a small data URL
   partner?: { name: string; colour: PartnerColour };
 }
 const KEY = "couples-setup";

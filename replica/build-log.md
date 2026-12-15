@@ -15,7 +15,7 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | shell | 2026-12-10 | done | service worker and install prompt (M0) | Next 16 keeps the previous screen mounted but hidden, so tests must look at visible elements only |
 | S01 | 2026-12-10 | partial | Google sign-in, Add to Home Screen hint | — |
 | S02 | 2026-12-10 | done | real email sending (backend) | the screen bounced back to S01 once the code was used; fixed |
-| S03 | 2026-12-10 | partial | photo upload | — |
+| S03 | 2026-12-15 | done | — | the photo is picked before the couple exists, so it waits in the setup draft and uploads right after; a failed upload never blocks setup |
 | S04 | 2026-12-10 | partial | photo upload | — |
 | S05 | 2026-12-10 | done | — | — |
 | S06 | 2026-12-10 | partial | QR code, separate revoke | — |
@@ -39,7 +39,7 @@ console errors, no axe WCAG A/AA violations, no sideways scrolling.
 | S25 | 2026-12-15 | done | custom split for one cost (uses the usual split) | the tab bar covered Save on screens below Plan; now hidden there, as below Expenses |
 | S26 | 2026-12-10 | done | Restore from a delete row | — |
 | S27 | 2026-12-10 | done | — | — |
-| S28 | 2026-12-10 | partial | photo, UPI ID | — |
+| S28 | 2026-12-15 | partial | UPI ID | photos are private, so screens use short-lived links, reused until near expiry so the picture doesn't flicker on every refresh |
 | S29 | 2026-12-10 | partial | settle period, currency, unlink link | — |
 | S30 | — | not started | categories (placeholder screen) | — |
 | S31 | 2026-12-15 | done | real phones not tried yet (needs a deployed HTTPS site); recap timing is fixed at Monday 9 am India time | a switch flipped back on screen after saving (fixed before commit); web-push only sends over HTTPS, so tests run a stand-in push service with a throwaway certificate |
@@ -84,4 +84,12 @@ screen explains the Home Screen step instead of showing a switch that can't work
 Tests replace the browser's push service with a small HTTPS server, so the real
 encryption and sending code runs end to end. Still to try by hand: a real Android
 phone and an installed iPhone, once the app is deployed.
+
+### Profile photos (2b)
+
+Picked in setup (S03) or Profile (S28), squared and shrunk to 512 px on the phone
+(about 30-60 KB), stored in the couple's private folder with a new file name each
+time; the old file is deleted. Another couple can't read, link or write them
+(S28-N2). Not done: the invited partner can't add a photo while joining (they add
+it in Profile afterwards), and there's no cropping tool, only a centre square.
 

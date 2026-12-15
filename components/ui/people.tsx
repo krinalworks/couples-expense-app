@@ -12,7 +12,9 @@ type AvatarSize = keyof typeof sizes;
 export function Avatar({ person, size = 40, decorative, className }: {
   person: Person; size?: AvatarSize; decorative?: boolean; className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  // Remembers which link failed, so a new photo gets a fresh try.
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const failed = !!person.photo && failedSrc === person.photo;
   const placeholder = person.joined === false;
   return (
     <span
@@ -35,7 +37,7 @@ export function Avatar({ person, size = 40, decorative, className }: {
     >
       {person.photo && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={person.photo} alt="" onError={() => setFailed(true)} className="size-full object-cover" />
+        <img src={person.photo} alt="" onError={() => setFailedSrc(person.photo)} className="size-full object-cover" />
       ) : (
         <span className={placeholder ? "text-muted" : undefined}>{initials(person.name)}</span>
       )}

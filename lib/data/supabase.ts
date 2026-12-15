@@ -116,8 +116,19 @@ let ctxCache: { at: number; value: Ctx | null } | null = null;
 
 const toMember = (r: Row): Member => ({
   id: r.id, coupleId: r.couple_id, userId: r.user_id, slot: r.slot, name: r.display_name, colour: r.colour as PartnerColour,
-  gender: r.gender ?? undefined, photo: undefined, joinedAt: r.joined_at,
+  gender: r.gender ?? undefined, photo: r.avatar_path ? signed.get(r.avatar_path)?.url : undefined, joinedAt: r.joined_at,
 });
+
+// Photos live in a private bucket, so screens get short-lived links. Each file
+// name is unique, so a link is reused until it's close to expiring: the same
+// URL means the browser shows the photo from its cache without a flicker.
+const signed = new Map<string, { url: string; until: number }>();
+async function signPhotos(rows: Row[]) {
+  const due = rows.map((r) => r.avatar_path as string | null).filter((p): p is string => !!p && !((signed.get(p)?.until ?? 0) > Date.now()));
+  if (!due.length) return;
+  const { data } = await sb().storage.from("avatars").createSignedUrls(due, 3600);
+  for (const d of data ?? []) if (d.signedUrl && d.path) signed.set(d.path, { url: d.signedUrl, until: Date.now() + 50 * 60_000 });
+}
 const toRule = (r: Row): SplitRule => ({
   effectiveFrom: r.effective_from, mode: r.mode, slot1Bps: r.slot1_bps,
   slot1IncomeMinor: r.slot1_income_minor ?? undefined, slot2IncomeMinor: r.slot2_income_minor ?? undefined,
@@ -147,6 +158,7 @@ async function loadCtx(force = false): Promise<Ctx | null> {
     ctxCache = { at: Date.now(), value: null };
     return null;
   }
+  await signPhotos(ms.data as Row[]);
   const members = (ms.data as Row[]).map(toMember) as [Member, Member];
   const me = members.find((m) => m.userId === s.userId)!;
   const value: Ctx = { coupleId: c.data.id, me, partner: members.find((m) => m.id !== me.id)!, members, couple: c.data, rules: (rs.data as Row[]).map(toRule) };
@@ -329,6 +341,27 @@ export const supabaseApi = {
     if (f.colour) p.colour = f.colour;
     if (f.gender !== undefined) p.gender = f.gender ?? null;
     await rpc("update_member", { p });
+    changed();
+  },
+
+  /** Saves a photo (already squared and shrunk on the phone), or removes it with null. */
+  async setMemberPhoto(memberId: Id, photo: Blob | null) {
+    const { coupleId } = await ctx();
+    const { data: old } = await sb().from("members").select("avatar_path").eq("id", memberId).maybeSingle();
+    let path: string | null = null;
+    if (photo) {
+      const ext = photo.type === "image/webp" ? "webp" : photo.type === "image/png" ? "png" : "jpg";
+      path = `${coupleId}/${memberId}-${crypto.randomUUID()}.${ext}`;
+      const up = await sb().storage.from("avatars").upload(path, photo, { contentType: photo.type, cacheControl: "31536000", upsert: false });
+      if (up.error) throw new DataError(400, /size|exceed/i.test(up.error.message) ? "That photo is too big. Choose a smaller one." : "Couldn't upload the photo. Try again.");
+    }
+    try {
+      await rpc("update_member", { p: { member_id: memberId, avatar_path: path } });
+    } catch (e) {
+      if (path) await sb().storage.from("avatars").remove([path]);
+      throw e;
+    }
+    if (old?.avatar_path) await sb().storage.from("avatars").remove([old.avatar_path]);   // best effort
     changed();
   },
 

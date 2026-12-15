@@ -3,7 +3,7 @@ feature,area,priority,original,reference,clone,notes
 Sign in with Google and email one-time code,auth,must,no,new,partial,"a typed 6-digit code, not a magic link, so it works inside the installed web app; Sign in with Apple comes with the store apps (Apple requires it there when other social logins are offered) | Build: Email code only (demo code 123456); Google sign-in needs your Google Cloud OAuth client | Backend: email code done (10-minute code, own template); Google needs your Google Cloud OAuth client"
 Phone number OTP sign in,auth,could,no,new,no,popular in India; SMS cost per login; consider WhatsApp OTP
 Create the couple space with Partner 1 and Partner 2 names,onboarding,must,yes,Couplesplit household; Splitwise group_type couple,yes,Build: S03-S05
-Profile photo per partner with initials fallback,onboarding,must,yes,Splitwise custom_picture,partial,Build: Initials avatars only; photo upload needs storage
+Profile photo per partner with initials fallback,onboarding,must,yes,Splitwise custom_picture,yes,"Build: Initials avatars only; photo upload needs storage | Build: photo in setup (S03) and Profile (S28), squared to 512 px on the phone, private couple folder, partner sees it; the invited partner adds their own"
 Optional gender with inclusive options,onboarding,could,no,new (your brief),no,never required; includes non-binary and prefer not to say; never drives UI colour
 Partner colour used in avatars and charts,onboarding,should,no,new,yes,replaces gendered colour coding | Build: Picked in S03/S04/S28; clashing colours disabled
 "Pick the default split during onboarding: 50/50, by income, custom %",onboarding,must,yes,Couplesplit; Fairmony,yes,"Build: Half each, by income, custom %, tracking only"
@@ -91,7 +91,7 @@ Suggest a recurring expense when a charge repeats,recurring,could,yes,Couplespli
 Built-in categories for Indian households,categories,must,yes,Splitwise; Couplesplit (70+),yes,own names and icons | Build: 30 built-in categories
 "Custom categories: name, icon, colour",categories,should,yes,Fairmony Premium,no,
 Subcategories,categories,could,yes,Splitwise,no,
-"Edit profile: name, photo, colour",settings,must,yes,Splitwise,partial,"Build: Name, colour, gender; photo needs storage"
+"Edit profile: name, photo, colour",settings,must,yes,Splitwise,yes,"Build: Name, colour, gender; photo needs storage | Build: photo added (S28)"
 "Couple settings: names, default split, period, currency",settings,must,yes,Couplesplit,partial,"Build: Name, split, private expenses; settle period and currency not yet"
 Split rule changes apply from today and never rewrite the past,settings,must,yes,Fairmony; Couplesplit,yes,Build: Split rules carry an effective date
 Partner notified when the split rule or income changes,settings,must,yes,Couplesplit,yes,Build: Written to Activity
