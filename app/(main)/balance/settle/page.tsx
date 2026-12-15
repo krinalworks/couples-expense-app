@@ -11,6 +11,7 @@ import { Banner, Button, ChipChoice, EmptyState, RadioCards, TextField } from "@
 import { api, type SettleMethod } from "@/lib/data";
 import { useAction, useCouple, useLive } from "@/lib/data/hooks";
 import { formatMoney, parseAmount } from "@/lib/money";
+import { today } from "@/lib/dates";
 import { person } from "@/lib/view";
 
 // S16 Settle up: record a payment between partners.
@@ -23,9 +24,10 @@ export default function Settle() {
   const [other, setOther] = useState("");
   const [method, setMethod] = useState<SettleMethod | "">("upi");
   const [note, setNote] = useState("");
+  const [settledOn, setSettledOn] = useState(() => today());
   const [clientId] = useState(() => crypto.randomUUID());
   const record = useAction(async (from: string, to: string, amountMinor: number) => {
-    await api.recordSettlement({ clientId, from, to, amountMinor, method: method || "other", note });
+    await api.recordSettlement({ clientId, from, to, amountMinor, method: method || "other", settledOn, note });
     toast({ text: `Recorded ${formatMoney(amountMinor)}`, tone: "success" });
     router.replace("/balance");
   });
@@ -67,10 +69,12 @@ export default function Settle() {
         <ChipChoice label="Paid with" value={method} onChange={setMethod} options={[
           { value: "upi", label: "UPI" }, { value: "cash", label: "Cash" }, { value: "bank", label: "Bank transfer" }, { value: "other", label: "Other" },
         ]} />
+        <TextField label="When" type="date" value={settledOn} max={today()} required onChange={(e) => setSettledOn(e.target.value)}
+          error={settledOn > today() ? "Pick today or an earlier day." : undefined} />
         <TextField label="Note (optional)" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
         <Banner>This records a payment you made outside the app. Paying straight from here with a UPI app arrives with profiles (UPI IDs).</Banner>
         {record.error && <Banner tone="danger">{record.error}</Banner>}
-        <Button type="submit" size="lg" block loading={record.pending} disabled={amount <= 0 || tooMuch}>
+        <Button type="submit" size="lg" block loading={record.pending} disabled={amount <= 0 || tooMuch || !settledOn || settledOn > today()}>
           Record {amount > 0 ? formatMoney(amount) : "payment"}
         </Button>
       </form>
