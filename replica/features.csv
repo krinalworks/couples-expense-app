@@ -59,7 +59,7 @@ Balance breakdown: how we got here,balance,should,yes,Couplesplit,yes,Build: S15
 Settle everything or only through last period,balance,should,yes,Couplesplit,partial,Build: Everything or any part; settle-through-period not yet
 "Settlement periods: monthly, twice a month, every two weeks",balance,could,yes,Couplesplit,no,
 "Record a settlement: amount, method, date",balance,must,yes,Splitwise; Couplesplit,yes,"Build: S16: amount, method, note and the day it was paid (today or earlier)"
-"Pay through a UPI payment link, then confirm",balance,should,no,new,no,opens any UPI app; the app never moves money; needs the partner's UPI ID
+"Pay through a UPI payment link, then confirm",balance,must,no,new,no,"opens any UPI app; the app never moves money; needs the partner's UPI ID | Reviews: fix #1 in fixes.md, about 22 Splitwise reviews ask to pay via UPI/GPay/PhonePe; raised to must"
 Share a settle summary to WhatsApp,balance,could,yes,Couplesplit,no,
 Settlement history,balance,must,yes,Fairmony; Splitwise,yes,Build: With remove
 Tracking-only mode for couples who pool money (no balance),balance,should,no,new (your brief: splitting optional),yes,"Build: Hides balance, split and treat options"
@@ -69,7 +69,7 @@ Category breakdown: donut and list,insights,must,yes,Splitwise Pro charts; Coupl
 Tap a category to see its expenses,insights,must,yes,Couplesplit 2.0.2,yes,Splitwise users asked for this | Build: S19
 Daily spending chart for the month,insights,must,yes,Couplesplit,yes,Build: Against the usual month
 Month-over-month comparison,insights,must,yes,Couplesplit spending trend,yes,Build: Last 6 months bars
-Yearly report,insights,must,no,new (your brief),partial,"Build: Year total, months and top categories; contribution by month not yet"
+Yearly report,insights,must,no,new (your brief),partial,"Build: Year total, months and top categories; contribution by month not yet | Reviews: fix #4, about 19 ask for who-paid reports and trends over time"
 Every chart says whether it shows Us or Me,insights,must,no,new,yes,fixes a Splitwise review complaint | Build: Us / Me switch on Insights
 "Pace against usual, or against last month on the same day",insights,should,yes,Couplesplit Pulse,yes,Build: Home and Insights
 Personal insights visible only to their owner,insights,should,yes,Couplesplit; Fairmony,partial,Build: Me view shows your part; private items need personal space screens
@@ -89,7 +89,7 @@ Bills calendar with a reminder before each due date,recurring,should,yes,Couples
 Auto-post a recurring expense or ask first,recurring,should,yes,Couplesplit,yes,"""Add it automatically"" or a nudge on the day"
 Suggest a recurring expense when a charge repeats,recurring,could,yes,Couplesplit,no,
 Built-in categories for Indian households,categories,must,yes,Splitwise; Couplesplit (70+),yes,own names and icons | Build: 30 built-in categories
-"Custom categories: name, icon, colour",categories,should,yes,Fairmony Premium,no,
+"Custom categories: name, icon, colour",categories,must,yes,Fairmony Premium,no,"Reviews: fix #3, about 32 reviews mention categories, several ask for custom ones; raised to must"
 Subcategories,categories,could,yes,Splitwise,no,
 "Edit profile: name, photo, colour",settings,must,yes,Splitwise,yes,"Build: Name, colour, gender; photo needs storage | Build: photo added (S28)"
 "Couple settings: names, default split, period, currency",settings,must,yes,Couplesplit,yes,"Build: S29: name, split, settle-up period with a 7 pm reminder on its last day, currency shown (INR only for now), private expenses"
@@ -97,7 +97,7 @@ Split rule changes apply from today and never rewrite the past,settings,must,yes
 Partner notified when the split rule or income changes,settings,must,yes,Couplesplit,yes,Build: Written to Activity
 Partner can pause a split change to talk it over,settings,could,yes,Couplesplit,no,
 Incomes for the income-based split,settings,must,yes,Couplesplit; Fairmony,yes,
-Dark mode,settings,should,no,new,partial,"not verified on references | Build: Tokens and components support dark mode; follows the system setting, no in-app switch yet"
+Dark mode,settings,should,no,new,partial,"not verified on references | Build: Tokens and components support dark mode; follows the system setting, no in-app switch yet | Reviews: fix #7, 3 reviews (thin) ask for an in-app light/dark switch"
 Hindi and other Indian languages,settings,could,yes,Splitwise 7+ languages; Couplesplit 6,no,English first
 Complete data isolation between couples,security,must,no,new (architecture),yes,"row-level rules on couple_id; storage keyed by couple; tested with a second couple | Build: RLS written and tested in schema.sql; the demo layer is single-browser | Backend: RLS on every table, writes only through checked functions, private realtime channels; tested with a second couple and a signed-out visitor"
 Personal expenses private to their owner,privacy,should,yes,Couplesplit; Fairmony,partial,off until the couple turns it on (your decision); the partner sees the monthly personal total unless its owner hides it | Build: Private flag and filtering done; switch shown when personal space is on
@@ -135,3 +135,7 @@ Venmo and PayPal repayment,payments,could,yes,Splitwise (US),skip,skip: US partn
 Paytm repayment integration,payments,could,yes,Splitwise (India),skip,skip: partner deal; a UPI link covers every UPI app
 Receipt itemization across many people,add expense,could,yes,Splitwise Pro,skip,skip: built for groups; two-person receipts split fine without it
 "Guides, calculators and press quotes",content,could,yes,Couplesplit; Splitwise,skip,skip: their content
+"Join your partner after starting alone (bring your expenses, close the empty space)",partner linking,must,no,new (reviews),no,"Reviews: fix #2; couples got stuck when both had created accounts (Honeydue, Tandem)"
+Help and feedback in Settings with a reply promise,settings,must,no,new (reviews),no,Reviews: fix #5; about 67 Honeydue/Tandem reviews say support never answers
+Renewal reminder 3 days before each charge; cancel in two taps; price shown before sign-up,subscription,must,no,new (reviews),partial,Reviews: fix #6; about 19 charged after cancelling or without warning. Trial needs no card and charges nothing (have); reminder and two-tap cancel not yet; /replica-launch
+"Free plan never caps logging, shows no ads and no blocking upgrade pop-ups",subscription,must,no,new (reviews),yes,"Reviews: the top complaint about Splitwise (caps about 55, pushed to pay about 28, ads about 21). Keep it true; add a test"
