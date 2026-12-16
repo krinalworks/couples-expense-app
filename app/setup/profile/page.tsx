@@ -24,7 +24,7 @@ export default function Profile() {
   const router = useRouter();
   const [draft] = useState(() => (typeof window === "undefined" ? {} : readDraft()));
   const [name, setName] = useState(draft.me?.name ?? "");
-  const [colour, setColour] = useState<PartnerColour>(draft.me?.colour ?? "teal");
+  const [colour, setColour] = useState<PartnerColour>(draft.me?.colour ?? "amber");
   const [gender, setGender] = useState<Gender | "">(draft.me?.gender ?? "");
   const [photo, setPhoto] = useState<string | undefined>(draft.me?.photo);
   const [touched, setTouched] = useState(false);

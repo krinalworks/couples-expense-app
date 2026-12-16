@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ToastProvider } from "@/components/ui/overlay";
@@ -13,9 +14,9 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Couples expenses",
-  description: "Log shared expenses in seconds and see your money together.",
-  appleWebApp: { capable: true, title: "Couples", statusBarStyle: "default" },
+  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  description: BRAND.pitch,
+  appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

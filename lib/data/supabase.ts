@@ -54,7 +54,7 @@ function fail(error: { code?: string; message?: string; status?: number } | null
   if (code === "23505") throw new DataError(409, "That already exists.");
   if (code === "23514" || code === "22P02" || code === "22003") throw new DataError(400, friendly.PT400);
   if (error?.status === 401 || code === "PGRST301") throw new DataError(401, friendly.PT401);
-  throw new DataError(400, "Something went wrong. Check your connection and try again.");
+  throw new DataError(400, "That didn't go through. Check your connection and try again.");
 }
 
 async function rpc<T = any>(name: string, args: Row): Promise<T> {
@@ -442,13 +442,13 @@ export const supabaseApi = {
     if (looksLikeCode(k)) {
       // Codes are short, so they can't be looked up without signing in and
       // counting tries (accept_invite does). Show a plain join form instead.
-      return { inviterName: "your partner", inviterColour: "teal", placeholderName: "", placeholderColour: "coral", expired: false, fromCode: true };
+      return { inviterName: "your partner", inviterColour: "amber", placeholderName: "", placeholderColour: "violet", expired: false, fromCode: true };
     }
     const r = await rpc<Row | null>("preview_invite", { p_token: k });
     if (!r) return null;
     return {
       inviterName: r.inviter_name, inviterColour: r.inviter_colour, placeholderName: r.your_name,
-      placeholderColour: r.inviter_colour === "coral" ? "teal" : "coral", expired: false,
+      placeholderColour: r.inviter_colour === "violet" ? "amber" : "violet", expired: false,
     };
   },
   async acceptInvite(tokenOrCode: string, profile?: Partial<NewPerson>):

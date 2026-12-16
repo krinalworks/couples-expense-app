@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/lib/brand";
 import tokens from "@/replica/design/tokens.json";
 
-// The name is a placeholder until /replica-brand picks the real one.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Couples expenses",
-    short_name: "Couples",
-    description: "Log shared expenses in seconds and see your money together.",
+    name: BRAND.name,
+    short_name: BRAND.name,
+    description: BRAND.pitch,
     start_url: "/home",
     scope: "/",
     display: "standalone",

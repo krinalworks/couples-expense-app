@@ -30,7 +30,7 @@
     "violet+red": true
   },
   "defaults": {
-    "partner-slot-1": "teal",
-    "partner-slot-2": "coral"
+    "partner-slot-1": "amber",
+    "partner-slot-2": "violet"
   }
 }

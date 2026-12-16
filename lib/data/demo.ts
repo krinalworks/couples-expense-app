@@ -771,7 +771,7 @@ export const demo = {
     }
     save(db);
     sessionStorage.setItem(SESSION, JSON.stringify({ userId: pu.id, email: pe }));
-    const coupleId = await demo.createCouple({ me: { name: "Priya", colour: "teal" }, partner: { name: "Aarav", colour: "coral" }, split: { mode: "equal" } });
+    const coupleId = await demo.createCouple({ me: { name: "Priya", colour: "amber" }, partner: { name: "Aarav", colour: "violet" }, split: { mode: "equal" } });
     const d2 = load();
     const [p, a] = slots(d2, coupleId);
     a.userId = au.id;

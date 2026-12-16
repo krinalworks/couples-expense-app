@@ -39,7 +39,7 @@ export default function InvitePage() {
             expired={new Date(inv.expiresAt) < new Date()}
             onRenew={() => make.run()}
             renewing={make.pending}
-            message={`${me} invited you to track your shared spending together. Join here: ${inviteLink(inv)} (or enter code ${inv.code})`}
+            message={`${me} invited you to Humdo, so you can track what you spend together. Join here: ${inviteLink(inv)} (or enter code ${inv.code})`}
           />
         ) : (
           <div className="h-56 animate-pulse rounded-lg bg-surface-2" aria-label="Making your invite" />

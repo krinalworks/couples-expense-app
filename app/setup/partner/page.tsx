@@ -12,10 +12,10 @@ import { readDraft, writeDraft } from "@/lib/setup";
 export default function Partner() {
   const router = useRouter();
   const [draft] = useState(() => (typeof window === "undefined" ? {} : readDraft()));
-  const mine = draft.me?.colour ?? "teal";
-  const firstGood = partnerColours.find((c) => coloursWorkTogether(c, mine)) ?? "coral";
+  const mine = draft.me?.colour ?? "amber";
+  const firstGood = partnerColours.find((c) => coloursWorkTogether(c, mine)) ?? "violet";
   const [name, setName] = useState(draft.partner?.name ?? "");
-  const [colour, setColour] = useState<PartnerColour>(draft.partner?.colour && coloursWorkTogether(draft.partner.colour, mine) ? draft.partner.colour : (mine === "teal" ? "coral" : firstGood));
+  const [colour, setColour] = useState<PartnerColour>(draft.partner?.colour && coloursWorkTogether(draft.partner.colour, mine) ? draft.partner.colour : (mine === "amber" ? "violet" : firstGood));
   const [touched, setTouched] = useState(false);
   const error = touched && !name.trim() ? "Add your partner's name. They can change it when they join." : undefined;
   const next = () => {

@@ -71,7 +71,7 @@ export default function Expenses() {
           q || count ? (
             <EmptyState icon={SearchX} title={q ? `Nothing matches “${q}”` : "Nothing matches these filters"} body="Try fewer words, or clear the filters." action={<Button variant="secondary" onClick={clear}>Clear search and filters</Button>} />
           ) : (
-            <EmptyState icon={ReceiptText} title="No expenses yet" body="Everything either of you adds shows up here, day by day." />
+            <EmptyState icon={ReceiptText} title="Nothing logged yet" body="Whatever either of you adds lands here, newest first." />
           )
         ) : (
           <div className="grid gap-3">

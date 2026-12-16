@@ -69,7 +69,7 @@ export default function DataPage() {
         )}
         <Card className="grid gap-2">
           <CardTitle>Coming next</CardTitle>
-          <p className="flex items-center gap-2 text-sm text-muted"><FileUp aria-hidden className="size-4" /> Import from a Splitwise CSV export</p>
+          <p className="flex items-center gap-2 text-sm text-muted"><FileUp aria-hidden className="size-4" /> Bring in your history from another app (CSV)</p>
         </Card>
         {!api.isDemo && (
           <Card className="grid gap-3">

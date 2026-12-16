@@ -79,7 +79,7 @@ function Page() {
           />
         }
       />
-      <p className="px-4 text-sm text-muted">The accent is a neutral placeholder until /replica-brand.</p>
+      <p className="px-4 text-sm text-muted">The accent is Humdo&apos;s jamun plum. Partners default to amber and violet.</p>
 
       <Section id="type" title="Type & money">
         <Card>

@@ -3,6 +3,7 @@
 import { Mail, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BRAND } from "@/lib/brand";
 import { Screen } from "@/components/app/screen";
 import { Button, TextField } from "@/components/ui/primitives";
 import { api } from "@/lib/data";
@@ -20,12 +21,15 @@ export default function Welcome() {
   return (
     <Screen className="flex flex-col px-6">
       <div className="flex flex-1 flex-col justify-center pt-16">
-        <div aria-hidden className="mb-8 flex -space-x-3">
-          <span className="size-14 rounded-pill border-4 border-bg" style={{ background: "var(--partner-teal-solid)" }} />
-          <span className="size-14 rounded-pill border-4 border-bg" style={{ background: "var(--partner-coral-solid)" }} />
+        <div className="mb-8 flex items-center gap-3">
+          <span aria-hidden className="flex -space-x-2">
+            <span className="size-8 rounded-pill border-4 border-bg" style={{ background: "var(--partner-amber-solid)" }} />
+            <span className="size-8 rounded-pill border-4 border-bg" style={{ background: "var(--partner-violet-solid)" }} />
+          </span>
+          <span className="text-xl font-bold tracking-tight text-accent-text">{BRAND.name}</span>
         </div>
-        <h1 className="text-display">Your money, together.</h1>
-        <p className="mt-3 text-lg text-muted">Log what you spend in seconds. Both of you see it straight away, and always know where you stand.</p>
+        <h1 className="text-display">Two of you, one clear picture.</h1>
+        <p className="mt-3 text-lg text-muted">Log what you spend in seconds. You both see it straight away, and logging stays free, always.</p>
       </div>
       <form
         className="grid gap-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-10"
@@ -47,7 +51,7 @@ export default function Welcome() {
         <Button type="submit" size="lg" block icon={Mail} loading={send.pending} disabled={!email.trim()}>
           Continue with email
         </Button>
-        <p className="text-center text-sm text-muted">New or returning, it&apos;s the same step. We&apos;ll email you a 6-digit code.</p>
+        <p className="text-center text-sm text-muted">First time or back again, it&apos;s the same step: we&apos;ll email you a 6-digit code.</p>
         {api.isDemo && (
           <>
             <div className="my-2 flex items-center gap-3 text-xs text-muted" aria-hidden><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>

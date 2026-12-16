@@ -99,7 +99,7 @@ export default function Home() {
             {!empty && <Link href="/expenses" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text">See all</Link>}
           </div>
           {empty ? (
-            <EmptyState icon={ReceiptText} title="Nothing logged yet"
+            <EmptyState icon={ReceiptText} title="Your first expense goes here"
               body={`Tap + and add the last thing you paid for.${partner.userId ? ` ${partner.name} sees it straight away.` : ""}`}
               action={<Button icon={Plus} onClick={() => router.push("/add")}>Add expense</Button>} />
           ) : recent.data && cats.data ? (

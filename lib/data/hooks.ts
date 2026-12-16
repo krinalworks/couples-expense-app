@@ -54,7 +54,7 @@ export function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
     try {
       return await fn(...a);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setError(e instanceof Error ? e.message : "That didn't go through. Try again.");
       return undefined;
     } finally {
       setPending(false);

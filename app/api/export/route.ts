@@ -68,7 +68,7 @@ function respond(d: Dump, format: "csv" | "json") {
   const stamp = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
   const headers = (type: string, ext: string) => ({
     "content-type": type, "cache-control": "no-store",
-    "content-disposition": `attachment; filename="expenses-${stamp}.${ext}"`,
+    "content-disposition": `attachment; filename="humdo-${stamp}.${ext}"`,
   });
 
   if (format === "json") {
