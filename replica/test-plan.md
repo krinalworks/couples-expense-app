@@ -1,6 +1,6 @@
 # Test plan: couples-expense-app
 
-Build: c5ca873  Date: 2026-12-10  Env: local Supabase (CLI 3.6.0) + `next start`, phone viewport 412×915, time zone Asia/Kolkata
+Build: e11da1a  Date: 2026-12-16 (first run 2026-12-10)  Env: local Supabase (CLI 3.6.0) + `next start`, phone viewport 412×915, time zone Asia/Kolkata
 
 Run it:
 
@@ -13,7 +13,8 @@ Every spec fails on a console error, an uncaught page error or any 5xx response
 (`e2e/specs/fixtures.ts`). Screens get an axe scan (WCAG 2.1 A and AA). Each test
 makes its own couple, so tests run in parallel and never share data.
 
-**Result: 65 cases automated, 65 passed, 0 failed** (two full runs in a row, about 27 s each).
+**Result: 108 cases automated, 108 passed, 0 failed**, plus 4 screenshot-only runs skipped (about 70 s a run).
+First run (2026-12-10): 65 cases. Second build added 34, this retest 9 more.
 The older scripts still pass too: `e2e/backend-loop.mjs`, `e2e/isolation.mjs`, `e2e/routes.mjs`.
 
 ## Automated cases
@@ -72,13 +73,65 @@ The older scripts still pass too: `e2e/backend-loop.mjs`, `e2e/isolation.mjs`, `
 | A11Y ×15 | every screen | screen reader labels, mobile width | 14 screens + detail + edit, real data | 0 axe violations, no sideways scroll, no console errors | e2e | pass |
 | smoke | | | injected session | Home loads | e2e | pass |
 
+### Added with the second build, and in this retest
+
+Offline and install (F17), repeating costs (F12), photos (S28), notifications (S31), date range (S14),
+settlement date (S16), settle-up period and reminder (S29), unlink (S35). "(new)" marks the 9 written in this retest.
+
+| case | screen / flow | type | what it checks | auto | result |
+| --- | --- | --- | --- | --- | --- |
+| F12-H1 | F12 | happy | add a monthly cost from Plan; both partners see it | e2e | pass |
+| F12-H4 | F12 | happy | Repeat on the add screen: today's expense once, then a monthly cost | e2e | pass |
+| F12-H2 | F12 | happy | the job adds what's due once, catches up missed dates and keeps day 31 in short months | e2e | pass |
+| F12-H3 | F12 | happy | an added cost shows in the list with the repeat mark and moves the balance | e2e | pass |
+| F12-E1 | F12 | edge | 'ask first' sends a nudge on the day instead of adding the expense | e2e | pass |
+| F12-E2 | F12 | edge | pause stops the job, resume starts it again, delete keeps past expenses | e2e | pass |
+| F12-E3 | F12 | edge | editing a cost changes future dates only | e2e | pass |
+| F12-E4 | F12 | edge | turning on Repeat for today's expense doesn't add today twice | e2e | pass |
+| F12-N1 | F12 | negative | without Premium: a pitch on screen, and the database refuses | e2e | pass |
+| F12-N2 | F12 | negative | the other couple can't see or change a rule | e2e | pass |
+| F17-H1 | F17 | happy | the manifest, icons and service worker are served for installing | e2e | pass |
+| F17-H2 | F17 | happy | offline: log an expense, it waits on the phone, then syncs once when back online | e2e | pass |
+| F17-E1 | F17 | edge | offline: undo removes the waiting expense; editing a saved one says it needs a connection | e2e | pass |
+| F17-E2 | F17 | edge | a screen never opened online shows the offline page with a way to add | e2e | pass |
+| S28-H1 | S28 | happy | add a photo in Profile; it's small and square; the partner sees it | e2e | pass |
+| S28-H2 | S28 | happy | change, then remove: old files are cleaned up | e2e | pass |
+| S28-N1 | S28 | negative | not a photo: a clear message, nothing saved | e2e | pass |
+| S28-N2 | S28 | negative | another couple can't see or borrow a photo | e2e | pass |
+| S03-H1 | S03 | happy | a photo picked during setup is saved once the couple exists | e2e | pass |
+| S31-H1 | S31 | happy | turn this phone on, then off | e2e | pass |
+| S31-H2 | S31 | happy | choices and quiet hours are saved for this person only | e2e | pass |
+| S31-E1 | S31 | edge | blocked in the browser: says how to fix it, no switch | e2e | pass |
+| S31-E2 | S31 | edge | Home asks once, after the install card is gone | e2e | pass |
+| S31-H3 | S31 | happy | the partner gets a push; not the person who acted | e2e | pass |
+| S31-N1 | S31 | negative | switched off, or in quiet hours: nothing is sent | e2e | pass |
+| S31-N2 | S31 | negative | a phone that's gone is forgotten; nobody can read another person's phones | e2e | pass |
+| S31-H4 | S31 | happy | the Monday recap reaches both partners with real numbers | e2e | pass |
+| S14-H1 | S14 | happy | pick dates: only expenses in the range show, the chip says the range | e2e | pass |
+| S16-H1 | S16 | happy | record a payment made three days ago | e2e | pass |
+| S29-H1 | S29 | happy | twice a month, then every two weeks from a payday; currency is shown | e2e | pass |
+| S29-H2 | S29 | happy | the reminder job nudges a couple who owe on the last day, once | e2e | pass |
+| S35-H1 | S35 | happy | unlink: both lose access, both see the note, each can download a copy, others untouched | e2e | pass |
+| S35-N1 | S35 | negative | Cancel keeps everything as it was | e2e | pass |
+| S35-N2 | S35 | negative | a paid plan that can't be cancelled blocks unlinking (never charge a closed space) | e2e | pass |
+| S35-E1 | S35 | edge (new) | double tap on the final Unlink closes the space once | e2e | pass |
+| S35-E2 | S35 | edge (new) | keyboard only: reach Unlink, type the word, confirm with Enter | e2e | pass |
+| S35-E3 | S35 | edge (new) | offline: unlinking says it needs a connection and changes nothing | e2e | pass |
+| S35-E4 | S35 | edge (new) | the partner has the app open when the space closes: it moves on by itself | e2e | pass |
+| S35-N3 | S35 | negative (new) | after 30 days the copy is gone and the note goes with it | e2e | pass |
+| S35-N4 | S35 | negative (new) | someone from another couple can't download a closed couple's copy | e2e | pass |
+| S29-E1 | S29 | edge (new) | no nudge for a couple that only tracks spending, or whose partner hasn't joined | e2e | pass |
+| S16-N1 | S16 | negative (new) | the database refuses a payment dated in the future | e2e | pass |
+| EXP-E1 | EXP | edge (new) | the downloaded file is named with the couple's date, not the server's | e2e | pass |
+| EXP-E1 | export | edge (new) | the downloaded file is named with the couple's date, not the server's | e2e | pass |
+
 Also covered by the earlier scripts, still passing: 18 tables and 14 functions refuse
 another couple (`isolation.mjs`); webhook signatures, replays and order, checkout
 guards, export, push routing, cron (`routes.mjs`); keyboard-only logging (`keyboard.mjs`).
 
 ## Not testable yet (not built)
 
-F11 goals, F15 unlink, F18 Splitwise import. (F12 repeating costs: `e2e/specs/f12-recurring.spec.ts`, 10 cases. F17 offline: `e2e/specs/offline-install.spec.ts`, 4 cases.)
+F11 goals, F18 Splitwise import, S30 managing categories, S32 security settings.
 Their cases get written when the screens exist.
 
 ## Manual checklist (needs your accounts or a real phone)
@@ -92,7 +145,10 @@ Their cases get written when the screens exist.
 | M-5 | VoiceOver (iPhone) and TalkBack (Android): log an expense and settle up without looking | phones |
 | M-6 | Smallest phone width (360 px) and large text setting: nothing cut off on Add, Home, Insights | phone or DevTools |
 | M-7 | Google sign-in | Google Cloud OAuth client (not built yet) |
-| M-8 | Push notification when the partner adds an expense | installed app (push not wired to phones yet) |
+| M-8 | Push notification when the partner adds an expense, on an installed app; quiet hours respected | deployed HTTPS site + VAPID keys + two phones |
+| M-9 | Airplane mode on a real phone: log two expenses, reopen the app, turn signal back on; each arrives once on the partner's phone | two phones |
+| M-10 | Unlink with an active Premium plan: Razorpay shows the subscription cancelled, and no further charge | Razorpay test keys |
+| M-11 | Settle-up reminder arrives at 7 pm on the last day of the period, as a push | deployed site with the hourly job running |
 
 ## To check (not reproduced, so not bugs)
 
@@ -101,3 +157,8 @@ Their cases get written when the screens exist.
 - Search by category runs two queries and merges them; with a very long history
   (thousands of expenses in one category) the merged list may be slow. Not measured.
 - Live updates were tested on one machine. Delivery on flaky mobile networks is M-4.
+- The settle-up reminder runs hourly and fires in the couple's 7 pm hour. If the host's
+  scheduler skips that hour, the nudge is skipped for that period. Worth watching once live.
+- Expenses can be dated in the future (planned costs); payments can't. Deliberate, but confirm.
+- Someone who unlinks and starts a new couple within 30 days: the note and the old copy
+  should still be reachable next to the new couple. Not tested.
