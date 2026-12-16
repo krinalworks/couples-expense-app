@@ -63,7 +63,9 @@ export async function GET(req: Request) {
 function respond(d: Dump, format: "csv" | "json") {
   const { members, categories, expenses, expense_shares: shares, settlements } = d;
 
-  const stamp = new Date().toISOString().slice(0, 10);
+  // The file is named by the couple's own date, not the server's (UTC).
+  const tz = (d.couple as { timezone?: string } | null)?.timezone ?? "Asia/Kolkata";
+  const stamp = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
   const headers = (type: string, ext: string) => ({
     "content-type": type, "cache-control": "no-store",
     "content-disposition": `attachment; filename="expenses-${stamp}.${ext}"`,

@@ -7,6 +7,11 @@ import { defineConfig, devices } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 
+// The tests compute dates with the app's own helpers, which use the local
+// clock. Couples default to India time, so the test clock must be too, or the
+// tests disagree with the app between midnight UTC and midnight IST.
+process.env.TZ = "Asia/Kolkata";
+
 // A throwaway certificate for the stand-in push service in the S31 tests:
 // web-push only sends over HTTPS, so the app server started here trusts it.
 const CERTS = "e2e/.certs";

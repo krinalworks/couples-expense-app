@@ -71,6 +71,15 @@ export function ConfirmDialog({ open, onOpenChange, title, body, confirmLabel, d
               <input
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
+                // Enter confirms once the word is right, like submitting a form.
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || !ok) return;
+                  e.preventDefault();
+                  onConfirm();
+                  setTyped("");
+                  onOpenChange(false);
+                }}
+                enterKeyHint="done"
                 className="mt-1.5 h-11 w-full rounded-md border border-border-input bg-surface px-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
               />
             </label>

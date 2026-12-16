@@ -73,12 +73,13 @@ test.describe("S29 settle period and currency", () => {
     const { execFileSync } = await import("node:child_process");
     const sql = (q: string) => execFileSync("psql", [DB, "-Atc", q]).toString().trim();
     const owing = await couple();
-    await owing.add(owing.a, 800);
     const square = await couple(["Meera", "Kabir"]);
     // Make today the last day of each period: a payday 13 days ago, every two weeks.
     // And put both couples' clocks at 7 pm by picking a zone where it's 19:xx now.
     const zone = sql(`select name from pg_timezone_names where extract(hour from now() at time zone name) = 19 and name like 'Etc/GMT%' limit 1`);
     for (const id of [owing.id, square.id]) sql(`update couples set settle_period = 'biweekly', period_anchor = (now() at time zone '${zone}')::date - 13, timezone = '${zone}' where id = '${id}'`);
+    // Logged after the move, so the expense is dated by the couple's new clock.
+    await owing.add(owing.a, 800);
     const first = Number(sql("select public.queue_settle_reminders()"));
     expect(first).toBeGreaterThanOrEqual(1);
     expect(Number(sql("select public.queue_settle_reminders()"))).toBe(0);   // not twice
