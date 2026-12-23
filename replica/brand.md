@@ -1,17 +1,41 @@
-# Brand: Humdo
+# Brand: Hum-2
 
-Working name **Humdo**. It's from Hindi *hum do*, "we two". It fits a couples app, is easy to
-say in English and Hindi, and doesn't sound like Splitwise, Couplesplit, Honeydue or Tandem.
-It drives angle A from `fixes.md`, "Free that stays free", with C, "understand it together", as
-the voice.
+The name is **Hum-2**, written as **हम-2** in the logo: *hum* ("we") in Devanagari, then the digit
+2. The user chose it on 2026-12-23, after ruling out Humdo because they didn't want a Hindi-only
+name. Everywhere people type or search (page titles, the store listing, emails, file names) it's
+spelled in plain letters as "Hum-2". It drives angle A from `fixes.md`, "Free that stays free",
+with C, "understand it together", as the voice.
+
+**Checks run on 2026-12-22 and 2026-12-23:**
+
+| check | result |
+| --- | --- |
+| App Store, India, "hum2" and "hum 2" | **close clash:** [Hum: for two](https://apps.apple.com/in/app/hum-for-two/id6768805132), a private app for couples (Lifestyle) from an independent developer. Same "Hum" plus "two", same audience, same country |
+| App Store, India, "humtwo" | no apps |
+| domains, hum-2 | .com, .in and .app all **not registered** (RDAP 404) |
+| domains, humtwo | .com, .in and .app all **not registered** (RDAP 404) |
+| domains, hum2 | .com and .in registered; .app not registered |
+| trademarks (India, US, EU, WIPO) | **to run** |
+| Play Store, social handles | **to run** |
+| web search "Hum-2" + couples / expense app | **to run** |
 
 **Things to know about the name:**
-- *Hum Do Hamare Do* ("we two, our two") was a well-known Indian family-planning slogan and a
-  2021 film title. That makes the phrase familiar and warm, but a trademark lawyer should look at
-  film and media classes as well as software and finance.
+- **The clash with "Hum: for two" is the biggest risk.** The trademark test asks whether people
+  could confuse the two. Its owner could object, or a store reviewer could reject the listing.
+  A trademark lawyer should look at this before you pay for a domain, a logo or a store account.
 - **Treat this name as provisional until a lawyer clears it.** These are screening checks only,
-  not legal clearance. To rename, change `lib/brand.ts`, `public/sw.js` and
-  `supabase/templates/sign-in-code.html`, plus the email subject in `supabase/config.jsonc`.
+  not legal clearance.
+- **To rename:** change `lib/brand.ts` (name, slug, wordmark), `public/sw.js`,
+  `supabase/templates/sign-in-code.html` and the two email subjects in `supabase/config.jsonc`,
+  then restart local Supabase so the email loads.
+- **The wordmark font** is Mukta Bold (SIL Open Font License), self-hosted from `@fontsource/mukta`
+  in its Devanagari and Latin subsets, so हम draws the same on phones without a Devanagari font.
+  Screen readers read the wordmark as "Hum-2".
+
+**Earlier names:** Humdo was the first pick (Hindi *hum do*, "we two"); the candidates and checks
+below are from that round, kept as the record. A second round on 2026-12-22 checked 21 English
+names; the best were Twosum (.in free, no app) and Twopot (.in and .app free, but "pot" is crowded
+with MoneyPot, HomePot and Our Pot).
 
 ## 1. Candidates
 
@@ -72,7 +96,7 @@ The originals' colours, taken from their store screenshots, are recorded in `bra
 - **Splitwise:** teal-green and orange.
 - **Couplesplit:** blue.
 
-Humdo's brand colour is **jamun**, a deep plum named after the Indian fruit. It's a different
+Hum-2's brand colour is **jamun**, a deep plum named after the Indian fruit. It's a different
 colour family from all three.
 
 | role | light | dark |
@@ -94,10 +118,10 @@ thin.
 
 ## 4. Logo brief
 
-- **The idea:** two equals, side by side, one shared thing. Hum do, "we two".
+- **The idea:** two equals, side by side, one shared thing. हम-2, "we, two".
 - **Mark:** a symbol plus a wordmark. For the symbol, explore two rounded shapes that lean
-  together or share an edge. The pair of dots on the welcome screen is a stand-in. Wordmark in
-  lowercase or title case, Inter bold or a custom cut. Don't use a heart; every couples app does.
+  together or share an edge. The pair of dots on the welcome screen is a stand-in. Wordmark: हम-2 with
+  Devanagari हम, set in Mukta Bold for now, or a custom cut that pairs Devanagari with Latin. Don't use a heart; every couples app does.
 - **Must work at:** 16px (favicon, symbol only) and as a 1024px app icon.
 - **Deliverables:**
   - an SVG of the symbol, the wordmark and the lockup
@@ -144,9 +168,9 @@ thin.
 | Expenses, empty state | No expenses yet / Everything either of you adds shows up here, day by day. | Nothing logged yet / Whatever either of you adds lands here, newest first. |
 | Any failed action | Something went wrong. Try again. | That didn't go through. Try again. |
 | Failed request | Something went wrong. Check your connection and try again. | That didn't go through. Check your connection and try again. |
-| Invite message | …invited you to track your shared spending together. | …invited you to Humdo, so you can track what you spend together. |
-| Sign-in email, subject | Your sign-in code | Your Humdo code |
-| Sign-in email, body | Here's your sign-in code: / Type it into the app. | Your Humdo sign-in code: / Type it into Humdo. |
+| Invite message | …invited you to track your shared spending together. | …invited you to Hum-2, so you can track what you spend together. |
+| Sign-in email, subject | Your sign-in code | Your Hum-2 code |
+| Sign-in email, body | Here's your sign-in code: / Type it into the app. | Your Hum-2 sign-in code: / Type it into Hum-2. |
 
 These strings were already in this voice and stay as they are:
 - "You're square"
@@ -167,8 +191,8 @@ Clean. Nothing of the original's name, domain or colours found.
 - the welcome screen, light and dark, with the wordmark (`replica/brand/welcome-*.png`)
 - the /design page (`replica/brand/design-*.png`)
 - the regenerated icons
-- the sign-in email in the local mailbox: subject "Your Humdo code"
-- page titles: "Humdo", and "Goals · Humdo" on inner screens
+- the sign-in email in the local mailbox: subject "Your Hum-2 code"
+- page titles: "Hum-2", and "Goals · Hum-2" on inner screens
 - the install name in the manifest
 - the downloaded file name: `humdo-YYYY-MM-DD.csv`
 

@@ -137,6 +137,6 @@ test.describe("Export, edges", () => {
     const p = await phoneFor(browser, c.a, baseURL!, watch);
     await p.goto("/settings/data");
     const name = await p.evaluate(async () => (await fetch("/api/export?format=csv")).headers.get("content-disposition"));
-    expect(name).toContain(`humdo-${today()}.csv`);
+    expect(name).toContain(`hum-2-${today()}.csv`);
   });
 });

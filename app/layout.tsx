@@ -13,6 +13,22 @@ const inter = localFont({
   display: "swap",
 });
 
+// Mukta Bold, Devanagari subset (SIL Open Font License), self-hosted from @fontsource/mukta.
+// Used only for the wordmark, so phones without a Devanagari font still draw हम the same way.
+const mukta = localFont({
+  src: "./styles/mukta-devanagari-700-normal.woff2",
+  variable: "--font-wordmark",
+  weight: "700",
+  display: "swap",
+});
+// Mukta's Latin subset, so the "-2" after हम matches it.
+const muktaLatin = localFont({
+  src: "./styles/mukta-latin-700-normal.woff2",
+  variable: "--font-wordmark-latin",
+  weight: "700",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
   description: BRAND.pitch,
@@ -32,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={inter.variable} suppressHydrationWarning>
+    <html lang="en-IN" className={`${inter.variable} ${mukta.variable} ${muktaLatin.variable}`} suppressHydrationWarning>
       <body>
         <ToastProvider>{children}<Flash /></ToastProvider>
         <ServiceWorker />

@@ -26,7 +26,7 @@ export default function Welcome() {
             <span className="size-8 rounded-pill border-4 border-bg" style={{ background: "var(--partner-amber-solid)" }} />
             <span className="size-8 rounded-pill border-4 border-bg" style={{ background: "var(--partner-violet-solid)" }} />
           </span>
-          <span className="text-xl font-bold tracking-tight text-accent-text">{BRAND.name}</span>
+          <span lang="hi" aria-label={BRAND.name} className="font-wordmark text-2xl font-bold text-accent-text">{BRAND.wordmark}</span>
         </div>
         <h1 className="text-display">Two of you, one clear picture.</h1>
         <p className="mt-3 text-lg text-muted">Log what you spend in seconds. You both see it straight away, and logging stays free, always.</p>

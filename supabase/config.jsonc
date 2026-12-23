@@ -285,11 +285,11 @@
       // Sign-in codes. Production SMTP (Resend) is set in the dashboard, see supabase/README.md.
       "template": {
         "magic_link": {
-          "subject": "Your Humdo code",
+          "subject": "Your Hum-2 code",
           "content_path": "./supabase/templates/sign-in-code.html"
         },
         "confirmation": {
-          "subject": "Your Humdo code",
+          "subject": "Your Hum-2 code",
           "content_path": "./supabase/templates/sign-in-code.html"
         }
       },

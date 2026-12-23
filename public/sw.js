@@ -96,7 +96,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { title: event.data ? event.data.text() : "" };
   }
-  event.waitUntil(self.registration.showNotification(data.title || "Humdo", {
+  event.waitUntil(self.registration.showNotification(data.title || "Hum-2", {
     body: data.body || "",
     tag: data.tag,
     icon: "/icons/icon-192.png",

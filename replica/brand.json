@@ -1,5 +1,5 @@
 {
-  "name": "Humdo",
+  "name": "Hum-2",
   "avoid": ["Splitwise", "Couplesplit", "Honeydue"],
   "domains": ["splitwise.com", "couplesplit.app", "honeydue.com"],
   "colors": ["#1cc29f", "#5bc5a7", "#ff652f", "#187860", "#18c0a8", "#f06018", "#0078d8", "#0078f0"]

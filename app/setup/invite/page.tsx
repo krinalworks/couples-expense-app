@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { BRAND } from "@/lib/brand";
 import { useEffect, useState } from "react";
 import { SetupStep } from "@/components/app/setup-step";
 import { Banner, Button } from "@/components/ui/primitives";
@@ -39,7 +40,7 @@ export default function InvitePage() {
             expired={new Date(inv.expiresAt) < new Date()}
             onRenew={() => make.run()}
             renewing={make.pending}
-            message={`${me} invited you to Humdo, so you can track what you spend together. Join here: ${inviteLink(inv)} (or enter code ${inv.code})`}
+            message={`${me} invited you to ${BRAND.name}, so you can track what you spend together. Join here: ${inviteLink(inv)} (or enter code ${inv.code})`}
           />
         ) : (
           <div className="h-56 animate-pulse rounded-lg bg-surface-2" aria-label="Making your invite" />
